@@ -1,0 +1,58 @@
+\section{Tổng quan và phát biểu bài toán}
+\label{ch:introduction}
+Chương này xác định bài toán khử sương ảnh đơn và các ràng buộc khi đưa mô hình phục hồi ảnh vào hệ thống camera. Trọng tâm là xây dựng mục tiêu có thể kiểm chứng, làm cơ sở cho khảo sát và thiết kế ở các chương tiếp theo.
+
+\subsection{Bối cảnh nghiên cứu}
+Sương mù làm ánh sáng từ vật thể bị suy giảm trên đường truyền đến cảm biến, đồng thời bổ sung ánh sáng tán xạ từ môi trường. Ảnh quan sát vì vậy giảm độ tương phản, lệch màu và mất khả năng phân biệt các chi tiết ở xa. Những đường biên quan trọng như mép phương tiện, biển báo hoặc người đi bộ có thể trở nên mờ nhạt. Sự suy giảm không đồng đều theo chiều sâu cảnh khiến một phép tăng tương phản toàn cục khó phục hồi đồng thời cả vùng gần và vùng xa.
+
+Trong camera giám sát và giao thông thông minh, ảnh kém chất lượng vừa ảnh hưởng tới quan sát của con người vừa có thể gây khó khăn cho các hệ thống thị giác máy tính. Khử sương có tiềm năng đóng vai trò tiền xử lý cho phát hiện đối tượng (Object Detection) và theo dõi đối tượng (Object Tracking). Tuy nhiên, cải thiện chất lượng ảnh theo PSNR hoặc SSIM chưa đủ để khẳng định tăng độ chính xác phát hiện hay độ ổn định quỹ đạo. Các tác vụ này cần bộ đo và thực nghiệm riêng.
+
+Đối với Edge Camera, một phần hoặc toàn bộ xử lý được đặt gần cảm biến, trên thiết bị có ngân sách bộ nhớ, năng lượng và tính toán giới hạn. Mô hình phục hồi có chất lượng cao nhưng độ trễ lớn có thể làm giảm thông lượng của toàn bộ chuỗi xử lý. Do đó, đề tài xem chất lượng và hiệu quả suy luận là hai yêu cầu đồng thời, thay vì chỉ tối đa hóa một chỉ số phục hồi.
+
+\subsection{Phát biểu bài toán Single-Image Dehazing}
+Cho ảnh có sương $I\in\R^{3\times H\times W}$, mục tiêu là ước lượng ảnh sạch $J$ cùng kích thước. Với học có giám sát, mô hình $f_\theta$ nhận $I$ và dự đoán $Y=f_\theta(I)$, trong đó $\theta$ là tập tham số học được từ các cặp ảnh có sương--ảnh sạch.
+
+Mô hình tán xạ khí quyển (Atmospheric Scattering Model) thường dùng để diễn giải quá trình tạo ảnh là
+\begin{equation}
+ I(x)=J(x)t(x)+A\bigl(1-t(x)\bigr),\qquad t(x)=\exp[-\beta d(x)].
+ \label{eq:atmosphere}
+\end{equation}
+Ở đây, $x$ là vị trí ảnh; $I(x)$ là cường độ RGB quan sát; $J(x)$ là bức xạ cảnh không sương; $t(x)\in[0,1]$ là độ truyền qua; $A$ là ánh sáng khí quyển, thường được biểu diễn bằng một vector RGB; $\beta$ là hệ số tán xạ và $d(x)$ là khoảng cách cảnh trong mô hình môi trường đồng nhất. Thành phần $J(x)t(x)$ suy yếu khi khoảng cách tăng, trong khi $A(1-t(x))$ làm màu ảnh tiến gần màu ánh sáng môi trường.
+
+Nếu biết $t$ và $A$, có thể viết $J(x)=[I(x)-A]/t(x)+A$. Nhưng khi $t(x)$ gần không, nhiễu quan sát bị khuếch đại mạnh. Hơn nữa, một ảnh duy nhất không xác định duy nhất $J$, $t$ và $A$: nhiều tổ hợp đại lượng ẩn có thể sinh ra cùng quan sát. Đây là bài toán không chỉnh (ill-posed), đòi hỏi giả định thống kê, tiên nghiệm vật lý hoặc thông tin học từ dữ liệu \citep{dcp,cap}. LightWaveDehaze học trực tiếp ánh xạ RGB, không cần xuất $t$ hay $A$ khi suy luận; mô hình vật lý cung cấp cơ sở giải thích, không phải ràng buộc ước lượng tường minh.
+
+\subsection{Các thách thức}
+\begin{itemize}
+\item \textbf{Chất lượng phục hồi:} loại bỏ lớp sương nhưng vẫn bảo toàn sắc độ, tương phản và chi tiết; tránh tăng cường quá mức, quầng sáng hoặc khuếch đại nhiễu.
+\item \textbf{Tốc độ suy luận:} số ảnh xử lý mỗi giây cần đủ lớn cho ứng dụng. FPS đo riêng mô hình không bao gồm mặc nhiên giải mã video, truyền bộ nhớ, tiền xử lý và các tác vụ downstream.
+\item \textbf{Độ phức tạp:} số tham số phản ánh dung lượng trọng số, còn FLOPs phản ánh một phần chi phí số học. Cả hai không thay thế được độ trễ và bộ nhớ đỉnh trên phần cứng đích.
+\item \textbf{Giới hạn Edge:} FFT, wavelet và selective scan cần hỗ trợ từ backend để hiện thực hóa lợi ích kiến trúc. Tốc độ trên GPU máy chủ không trực tiếp chuyển thành tốc độ trên thiết bị nhúng.
+\item \textbf{Tổng quát hóa:} dữ liệu sương nhân tạo có thể khác cảnh thực về độ dày sương, ánh sáng và nhiễu cảm biến. Tập kiểm thử nhỏ chỉ cung cấp bằng chứng ban đầu.
+\end{itemize}
+
+\subsection{Mục tiêu nghiên cứu}
+Mục tiêu tổng quát là xây dựng một biến thể khử sương hiệu quả của WDMamba, duy trì cấu trúc phục hồi hai giai đoạn nhưng giảm chi phí mạng tăng cường chi tiết. Các mục tiêu cụ thể gồm: giảm số tham số và GFLOPs so với mô hình tham chiếu; tăng FPS trong cùng bản ghi đánh giá; duy trì chất lượng ở mức phù hợp với sự đánh đổi; và kiểm chứng các lựa chọn thiết kế bằng ablation.
+
+Bài toán có thể được diễn giải theo tối ưu nhiều mục tiêu:
+\begin{equation}
+ \min_\theta \left(\mathcal{E}_{\mathrm{restore}}(\theta),\ C_{\mathrm{compute}}(\theta),\ T_{\mathrm{infer}}(\theta)\right),
+ \label{eq:multiobjective}
+\end{equation}
+với $\mathcal{E}_{\mathrm{restore}}$ là sai số khôi phục, $C_{\mathrm{compute}}$ là chi phí và $T_{\mathrm{infer}}$ là thời gian suy luận. Đây là cách phát biểu định hướng, không phải một hàm mục tiêu được tối ưu trực tiếp trong mã huấn luyện nguồn. Hàm loss triển khai cụ thể được trình bày tại Mục~\ref{sec:loss}.
+
+\subsection{Phạm vi nghiên cứu}
+Nguồn cung cấp kết quả trên SOTS-ITS, SOTS-OTS, I-HAZE và O-HAZE, so sánh LightWaveDehaze với sáu phương pháp khác, cùng tám nhóm ablation trên SOTS-ITS \citep{lightwave,slides}. Phép đo được báo cáo trên NVIDIA A100-SXM4-80GB. Không có bằng chứng đã triển khai trên Edge Camera hoặc đo video đầu-cuối. Vì vậy, ``hướng tới Edge Camera'' là định hướng ứng dụng, còn kết quả được xác nhận hiện tại thuộc phạm vi ảnh đơn.
+
+Việc tổng hợp dựa trên hai PDF và các hình, bảng chứa trong đó. Dự án LaTeX hiện tại không cung cấp mã mô hình, danh sách ảnh chia tập hay trọng số để tái lập độc lập các phép đo. Những giới hạn này được dùng để xác định mức độ kết luận phù hợp, không được thay bằng các thông số tự suy đoán.
+
+\subsection{Đóng góp chính của đề tài}
+Theo phạm vi triển khai được tài liệu nguồn ghi nhận, các đóng góp gồm:
+\begin{enumerate}
+\item Xây dựng biến thể compact của pipeline WDMamba, với DEN gồm ba refinement groups, mỗi group hai U-Blocks, đồng thời bổ sung adapters ở mức đặc trưng và ảnh RGB.
+\item Sử dụng hàm loss giám sát tổng hợp MSE, L1 và edge để thích nghi mô hình; đánh giá chất lượng, FPS và chi phí tính toán trên bốn tập dữ liệu.
+\item Thực hiện tám nhóm ablation, bao gồm phép so sánh trực tiếp hai adapters, và phân tích chất lượng--tốc độ bằng các chỉ số gốc cùng QSS bổ trợ.
+\end{enumerate}
+Haar Wavelet, Mamba, LFRN và nguyên lý phục hồi tần số thấp trước rồi tăng cường chi tiết được kế thừa từ WDMamba \citep{wdmamba}; chúng không được xem là phát minh mới của LightWaveDehaze.
+
+\subsection*{Kết luận chương}
+Bài toán cần giải quyết là giảm chi phí suy luận trong khi vẫn giữ khả năng phục hồi ảnh có ý nghĩa. Phạm vi ảnh đơn và phần cứng đánh giá đã được xác định rõ. Chương~\ref{ch:related} khảo sát các hướng tiếp cận để làm rõ vì sao kiến trúc Wavelet--Mamba phù hợp làm điểm xuất phát.

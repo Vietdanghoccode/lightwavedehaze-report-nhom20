@@ -1,0 +1,78 @@
+\section{Các nghiên cứu liên quan}
+\label{ch:related}
+Các phương pháp khử sương khác nhau ở loại tiên nghiệm sử dụng, cách mô hình hóa tương tác không gian và chi phí triển khai. Chương này tổ chức khảo sát theo nguyên lý, đồng thời phân biệt cơ chế lý thuyết với kết quả đo cụ thể trong dự án.
+
+\subsection{Các phương pháp dựa trên Physical Prior}
+\subsubsection{Dark Channel Prior}
+DCP dựa trên quan sát rằng trong nhiều vùng ảnh ngoài trời không có bầu trời, thường tồn tại ít nhất một kênh màu có cường độ rất thấp \citep{dcp}. Kênh tối của ảnh sạch được mô tả bởi
+\begin{equation}
+ J^{\mathrm{dark}}(x)=\min_{y\in\Omega(x)}\min_{c\in\{r,g,b\}}J^c(y)\approx0,
+ \label{eq:dcp}
+\end{equation}
+trong đó $\Omega(x)$ là lân cận của $x$. Kết hợp với mô hình tán xạ, DCP ước lượng độ truyền qua từ ảnh chuẩn hóa theo ánh sáng khí quyển, rồi phục hồi ảnh sạch. Các bước tinh chỉnh transmission giúp hạn chế sai lệch tại đường biên.
+
+Ưu điểm của DCP là cơ chế dễ diễn giải và không cần huấn luyện mạng sâu. Hạn chế là giả định kênh tối dễ vi phạm ở bầu trời, vật thể trắng hoặc vùng sáng đồng nhất; ước lượng ánh sáng khí quyển sai có thể gây lệch màu. Các phép cực tiểu và tinh chỉnh bản đồ truyền qua vẫn tốn tính toán, nên không có tham số mạng nơ-ron không đồng nghĩa với FLOPs bằng không.
+
+\subsubsection{Color Attenuation Prior}
+CAP khai thác quan hệ giữa độ sáng, độ bão hòa và chiều sâu cảnh \citep{cap}. Một dạng mô hình tuyến tính là
+\begin{equation}
+ d(x)\approx\theta_0+\theta_1v(x)+\theta_2s(x)+\varepsilon(x),
+ \label{eq:cap}
+\end{equation}
+trong đó $v$ là độ sáng, $s$ là độ bão hòa, và $\varepsilon$ biểu diễn sai số. Khi sương tăng, ảnh thường sáng hơn và kém bão hòa; chiều sâu ước lượng cho phép suy ra transmission. CAP có mô hình gọn và quan hệ thống kê rõ ràng, nhưng vật thể sáng hoặc nhạt màu không nhất thiết ở xa. Thay đổi chiếu sáng hoặc miền dữ liệu có thể làm quan hệ đã học không còn phù hợp. Các hệ số hồi quy cũng cần được phân biệt với tham số của mạng khử sương sâu.
+
+\subsection{Các phương pháp dựa trên CNN}
+CNN học ánh xạ từ ảnh có sương tới transmission hoặc ảnh sạch thông qua các bộ lọc dùng chung. Tích chập có thiên kiến cục bộ phù hợp với đường biên và kết cấu; xếp nhiều tầng hoặc xử lý đa tỷ lệ giúp mở rộng trường tiếp nhận. Tuy nhiên, tăng độ sâu/kênh để bao quát cảnh lớn có thể làm tăng chi phí và mất chi tiết khi giảm mẫu.
+
+GridDehazeNet tổ chức đặc trưng theo lưới đa tỷ lệ và sử dụng attention để trao đổi thông tin giữa các đường xử lý \citep{grid}. Khác với chuỗi encoder--decoder đơn, kiến trúc lưới tạo nhiều tuyến truyền thông tin, hỗ trợ kết hợp đặc trưng thô và tinh. Trong bản ghi dự án, GridDehazeNet chỉ có 0.958 triệu tham số nhưng cần 46.874 GFLOPs ở $256\times256$. Ví dụ này cho thấy mô hình ít tham số vẫn có thể thực hiện nhiều phép toán trên đặc trưng độ phân giải cao. Kết quả SOTS-ITS đạt 32.210 dB, cao hơn LightWaveDehaze, trong khi FPS thấp hơn; vì vậy CNN vẫn là lựa chọn đáng cân nhắc khi yêu cầu chất lượng khác với yêu cầu thông lượng.
+
+\subsection{Các phương pháp dựa trên Transformer}
+Attention cho phép trọng số tương tác thay đổi theo nội dung đầu vào. Với ma trận truy vấn $Q$, khóa $K$ và giá trị $V$, global softmax self-attention có dạng
+\begin{equation}
+ \operatorname{Attn}(Q,K,V)=\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V.
+ \label{eq:attention}
+\end{equation}
+Với $N$ vị trí không gian, ma trận $QK^\top$ có $N^2$ phần tử; chi phí tương tác và bộ nhớ vì vậy tăng nhanh ở ảnh lớn. Tuy nhiên, attention cửa sổ và linear attention thay đổi cơ chế này, nên không thể gán chi phí bậc hai cho mọi Transformer.
+
+MB-TaylorFormer V2 khai thác khai triển Taylor để xấp xỉ attention với độ phức tạp tuyến tính theo độ dài chuỗi, kết hợp kiến trúc đa nhánh và patch embedding đa tỷ lệ \citep{mbtaylor}. Phương pháp nhằm giữ tương tác xa đồng thời giảm chi phí so với global softmax attention. Trong các phép đo dự án, MB-TaylorFormer V2 đạt PSNR/SSIM cao nhất trên SOTS-OTS nhưng chạy 3.7802 FPS, thấp hơn LightWaveDehaze. Kết quả này phản ánh checkpoint, kích thước ảnh và hiện thực được đo; nó không phủ nhận độ phức tạp tuyến tính của cơ chế attention. So sánh Mamba--MHSA ở Chương~\ref{ch:ablation} dùng global spatial MHSA, không phải MB-TaylorFormer V2.
+
+\subsection{Các phương pháp sử dụng thông tin độ sâu}
+Từ $t(x)=\exp[-\beta d(x)]$, chiều sâu cung cấp gợi ý hữu ích về phân bố sương. Khử sương dẫn hướng độ sâu (Depth-guided Dehazing) bổ sung thông tin hình học vào đặc trưng RGB để điều chỉnh mức phục hồi theo vùng cảnh.
+
+UDPNet sử dụng tiên nghiệm từ mô hình ước lượng độ sâu tiền huấn luyện Depth Anything V2, kết hợp điều biến attention và hợp nhất đặc trưng đa tỷ lệ \citep{udpnet,depthanything}. Trong dự án, thành phần được thống kê là Depth Anything V2-Base. Mô hình độ sâu cung cấp thông tin phụ trợ học từ dữ liệu lớn, nhưng cũng có thể ước lượng sai khi ảnh suy giảm mạnh. Chi phí của pipeline vì vậy gồm cả sinh depth và khử sương, không chỉ riêng mạng RGB. Tổng số học theo bảng nguồn là 111.061 triệu tham số và 627.661 GFLOPs, với mạng khử sương đo ở $256\times256$ còn bộ xử lý độ sâu đổi ảnh vuông về $518\times518$. Đây là tổng chi phí các thành phần ở hai kích thước, không phải một phép đo đồng nhất đầu vào $256\times256$.
+
+\subsection{Các phương pháp dựa trên Wavelet và State Space Model}
+\subsubsection{Phân rã wavelet}
+Discrete Wavelet Transform (DWT) phân tách thông tin biến thiên chậm và chi tiết định hướng. Haar DWT hai chiều tạo LL, LH, HL, HH, mỗi dải con bằng một phần tư số vị trí không gian ban đầu. Khi giữ cả bốn dải, phép biến đổi có thể đảo ngược; lợi ích tính toán của mạng học được đến từ lựa chọn dải cần xử lý, không phải mặc nhiên loại bỏ thông tin tần số cao.
+
+\subsubsection{SSM và Mamba}
+State Space Model diễn tả trạng thái ẩn truyền qua chuỗi. Dạng rời rạc khái quát là
+\begin{equation}
+ h_k=\bar A_kh_{k-1}+\bar B_ku_k,\qquad o_k=C_kh_k+D u_k.
+ \label{eq:ssm}
+\end{equation}
+Mamba cho phép một số tham số thay đổi theo đầu vào để chọn lọc thông tin cần lưu giữ \citep{mamba}. Với kích thước trạng thái cố định, selective scan tránh xây dựng toàn bộ ma trận tương tác từng cặp vị trí, tạo khả năng xử lý chuỗi dài với chi phí tuyến tính theo độ dài chuỗi. Khi áp dụng cho ảnh, cách sắp xếp/quét chuỗi và hiện thực toán tử vẫn ảnh hưởng chất lượng lẫn tốc độ. Phương trình~\eqref{eq:ssm} chỉ mô tả nguyên lý, không thay thế mô tả đầy đủ một LFSSBlock.
+
+\subsubsection{WDMamba}
+WDMamba đề xuất tiên nghiệm suy giảm wavelet: nhiều tác động sương biểu hiện mạnh ở thành phần tần số thấp, từ đó tách phục hồi thành LFRN rồi DEN \citep{wdmamba}. Nhánh đầu dùng Mamba để phục hồi ngữ cảnh trên LL; sau IWT, nhánh chi tiết xử lý ảnh RGB tái tạo. Công trình gốc còn sử dụng self-guided contrastive regularization trong huấn luyện. LightWaveDehaze kế thừa nguyên lý và nhánh phục hồi thấp tần, còn thay đổi cấu hình tinh chỉnh và mục tiêu huấn luyện. Kế thừa này giúp bài toán tinh gọn có cơ sở, đồng thời đặt ra yêu cầu đánh giá chất lượng mất đi sau khi giảm độ sâu.
+
+\subsection{So sánh và đánh giá các hướng tiếp cận}
+\begin{table}[htbp]
+\centering\footnotesize
+\caption[Tổng hợp các hướng tiếp cận khử sương.]{Tổng hợp định tính các hướng khử sương. Chất lượng và tốc độ cụ thể phụ thuộc dữ liệu, cấu hình và phần cứng; các số đo dự án được tách ở Chương~\ref{ch:experiments}.}
+\label{tab:related-summary}
+\begin{tabularx}{\linewidth}{@{}P{2.15cm}YYYY@{}}
+\toprule Hướng / đại diện & Nguyên lý, cục bộ / toàn cục & Chất lượng và ưu điểm & Tốc độ, chi phí & Hạn chế\\\midrule
+Physical Prior: DCP, CAP & Thống kê lân cận, màu và ánh sáng toàn ảnh & Dễ diễn giải, ít phụ thuộc cặp huấn luyện & Không có mạng sâu; vẫn cần lọc và suy truyền qua & Giả định dễ vi phạm ở trời, vật thể sáng\\
+CNN: GridDehazeNet & Tích chập cục bộ, trao đổi đa tỷ lệ mở rộng ngữ cảnh & Học kết cấu tốt, liên kết thô--tinh & Ít tham số không bảo đảm ít FLOPs & Ngữ cảnh xa phụ thuộc cấu trúc và độ sâu\\
+Transformer: MB-T V2 & Attention đa nhánh; tương tác xa bằng xấp xỉ tuyến tính & Chất lượng cao trên sương nhân tạo trong bảng dự án & Hiện thực, số kênh và độ phân giải quyết định chi phí & Hiệu quả thực tế cần đo, không suy từ bậc lý thuyết\\
+Depth-guided: UDPNet & Đặc trưng RGB kết hợp depth và attention & Bổ sung hình học, dẫn hướng sương theo vùng & Có thêm chi phí mô hình depth & Phụ thuộc độ chính xác depth và miền dữ liệu\\
+Wavelet--SSM: WDMamba & LL cho ngữ cảnh; DEN cho chi tiết không gian/tần số & Phân vai phục hồi rõ ràng, tận dụng đa miền & Nhánh LL ít vị trí; DEN vẫn có chi phí & Cần cân bằng mức tinh chỉnh và chất lượng\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:related-summary} cho thấy không có nguyên lý nào đồng thời bảo đảm chất lượng cao nhất và tốc độ cao nhất. Hướng depth có thêm mạng phụ trợ; attention hiệu quả về lý thuyết vẫn cần hiện thực phù hợp; CNN nhỏ vẫn có thể nhiều phép toán. Kiến trúc WDMamba phù hợp mục tiêu đề tài vì cho phép giữ bộ phục hồi ngữ cảnh ở miền LL và thay đổi có kiểm soát phần tinh chỉnh sau tái tạo. Khoảng trống cần giải quyết là liệu có thể giảm phần tinh chỉnh và bù chất lượng bằng residual adapters với chi phí hợp lý.
+
+\subsection*{Kết luận chương}
+Khảo sát dẫn tới lựa chọn Wavelet--Mamba làm mô hình tham chiếu theo khả năng phân vai ngữ cảnh--chi tiết, chứ không vì coi các phương pháp khác là không hiệu quả. Chương tiếp theo phân tích tiên nghiệm tần số và xác định cụ thể phạm vi cải tiến.

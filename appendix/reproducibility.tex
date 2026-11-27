@@ -1,0 +1,140 @@
+\section{Thông số và thông tin hỗ trợ tái lập}
+\label{app:training}
+Phụ lục này tập hợp cấu hình đã biết, nguồn của bảng/hình và dữ liệu còn thiếu. Mục đích là giúp người đọc truy ngược từng kết quả, không tạo cảm giác các thông số chưa biết đã được xác nhận.
+
+\subsection{Thông số huấn luyện chi tiết theo nguồn}
+\begin{longtable}{@{}P{4.4cm}P{10.6cm}@{}}
+\caption{Thông số huấn luyện từ Bảng 2 bài báo và slide 32.}\label{tab:appendix-training}\\
+\toprule Thông số & Giá trị được xác nhận\\\midrule\endfirsthead
+\toprule Thông số & Giá trị được xác nhận (tiếp)\\\midrule\endhead
+Optimizer & AdamW\\
+Betas / weight decay & $(0.9,0.999)$; $0.00001$\\
+Micro-batch & 1\\
+Gradient accumulation & 2; batch hiệu dụng 2 trong một tiến trình\\
+Gradient clipping & Global norm tối đa 1.0\\
+EMA decay & Tăng dần, tối đa 0.999; chưa rõ quy luật tăng\\
+Scheduler & Linear warmup + cosine decay riêng từng stage\\
+Warmup steps & $\min(200,S/10)$ với stage dài $S$ bước\\
+LR cuối stage & Khoảng 2\% learning rate cực đại\\
+Validation & Mỗi 200 bước và cuối stage\\
+Early stopping & Patience 8 lần validation không cải thiện; reset theo stage\\
+Checkpoint selection & PSNR validation tốt nhất của EMA\\
+Data augmentation & Random crop, flip ngang/dọc, xoay bội số $90^\circ$ trong giai đoạn crop\\
+Random seed & 2040\\
+Initialization & Từ trọng số mô hình tham chiếu; lớp cuối adapters zero-initialize\\
+Loss & $\mathcal L_{MSE}+0.02\mathcal L_1+0.01\mathcal L_{edge}$\\
+Evaluation GPU / CPU & A100-SXM4-80GB; x86\_64, 12 CPU cores\\
+FLOPs convention & Mạng khử sương $256\times256$; 1 MAC = 2 FLOPs\\
+Depth estimator & Depth Anything V2-Base; bộ xử lý đổi ảnh vuông về $518\times518$\\
+Peak LR / crop / epochs & Chưa được cung cấp\\
+Software versions / timing & Chưa được cung cấp đầy đủ\\
+\bottomrule
+\end{longtable}
+
+\subsection{Định danh cấu hình ablation}
+\begin{table}[htbp]
+\centering\small
+\caption[Định danh tám nhóm ablation.]{Đối chiếu tám nhóm ablation, vị trí trong bài báo và báo cáo. Các bảng đầy đủ đã nằm trong Chương~\ref{ch:ablation}.}
+\label{tab:ablation-index}
+\begin{tabularx}{\linewidth}{@{}P{2.3cm}Yrr@{}}
+\toprule Nhóm & Cấu hình khảo sát & Bảng nguồn & Bảng báo cáo\\\midrule
+Giai đoạn & LFRN+IWT; +DEN; +adapters & 7 & \ref{tab:ab-stages}\\
+Biểu diễn & LL nửa kích thước; RGB đầy đủ & 8 & \ref{tab:ab-input}\\
+Mixer & Mamba; global spatial MHSA & 9 & \ref{tab:ab-mixer}\\
+LFRN & 11, 19, 30 LFSSBlocks & 10 & \ref{tab:ab-lfrn}\\
+DEN & 1, 2, 4 U-Blocks/group & 11 & \ref{tab:ab-den}\\
+Adapters & Không; F; D; F+D & 12 & \ref{tab:ab-adapters}\\
+Fourier & Spatial; Spatial+Fourier & 13 & \ref{tab:ab-fourier}\\
+Loss & MSE; +L1; +edge; +cả hai & 14 & \ref{tab:ab-loss}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mọi hàng số liệu được lưu thêm trong \path{data/ablation.csv}; bốn bảng benchmark lưu ở \path{data/benchmark.csv}. Script \path{scripts/prepare_assets.py} giữ cặp PSNR/SSIM/FPS gốc trong cấu trúc dữ liệu và tính lại QSS bằng công thức duy nhất. Các CSV hỗ trợ kiểm tra phép tính, không thay thế log thực nghiệm. Danh sách checkpoint/config hash tương ứng từng hàng vẫn cần được bổ sung.
+
+\subsection{Nguồn của hình và biểu đồ}
+Hình~\ref{fig:bands} và Hình~\ref{fig:ll-swap} được trích từ ảnh nhúng ở slide 6--7; Hình~\ref{fig:lfrn} và Hình~\ref{fig:den} từ slide 10--11. Sơ đồ tổng quan ở Hình~\ref{fig:pipeline} được vẽ lại bằng TikZ theo phương trình trong bài báo để tách $Q$ và residual RGB. Các hình gốc pipeline ở slide 9 và backprop ở slide 12 cũng được trích và lưu trong thư mục kiến trúc để đối chiếu.
+
+Các biểu đồ so sánh Parameters/GFLOPs, scatter PSNR--FPS, QSS và ablation được vẽ bằng Matplotlib từ bảng nguồn. Đường nối trong ablation không nội suy số đo mới. Thông tin tệp, trang nguồn và thao tác trích xuất được lưu trong \path{data/figure_sources.json}. Việc tái tạo biểu đồ không cần truy cập dữ liệu huấn luyện; việc tái tạo phép đo mô hình cần mã và dữ liệu riêng chưa có trong thư mục báo cáo.
+
+\clearpage
+\section{Biểu đồ quá trình huấn luyện}
+\label{app:curves}
+Ba hình sau được trích nguyên đường cong từ Hình 3, trang 10 bài báo, tương ứng slide 30--31; xanh là train, cam là validation. Bài báo đã phục hồi nhãn ``Epoch'' bị cắt ở ảnh MSE trong slide. MSE không phải toàn bộ loss. Đường nét đứt ``early stopping'' là chú thích nguồn, không xác nhận thời điểm dừng; cần scalar logs, ranh giới stage và checkpoint EMA để kiểm tra.
+
+\begingroup
+\setlength{\intextsep}{8pt}
+\captionsetup{font=footnotesize,skip=3pt}
+\begin{figure}[!ht]
+\centering\includegraphics[width=.85\linewidth]{figures/training/psnr.png}
+\caption{PSNR train/validation trên SOTS-ITS.}
+\label{fig:train-psnr}
+\end{figure}
+\begin{figure}[!ht]
+\centering\includegraphics[width=.85\linewidth]{figures/training/ssim.png}
+\caption{SSIM train/validation trên SOTS-ITS.}
+\label{fig:train-ssim}
+\end{figure}
+\begin{figure}[!ht]
+\centering\includegraphics[width=.85\linewidth]{figures/training/mse.png}
+\caption{Thành phần MSE train/validation trên SOTS-ITS.}
+\label{fig:train-mse}
+\end{figure}
+
+\endgroup
+
+\clearpage
+\section{Đối chiếu nguồn và thông tin cần xác minh}
+\label{app:audit}
+\subsection{Sai khác FPS và QSS tại slide 29}
+\begin{table}[htbp]
+\centering\small
+\caption[Đối chiếu bài báo với FPS/QSS tại slide 29.]{Đối chiếu số liệu LightWaveDehaze. QSS slide 29 được chép nguyên chuỗi hiển thị có dấu phẩy; không tự diễn giải thành thang đo dùng trong bài báo.}
+\label{tab:source-mismatch}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule Tập & FPS bài báo & FPS slide 29 & QSS bài báo & QSS slide 29\\\midrule
+SOTS-ITS & 34.628 & 23.08 & 0.50009 & \texttt{17,370}\\
+SOTS-OTS & 37.580 & 24.97 & 0.82580 & \texttt{24,968}\\
+I-HAZE & 42.580 & 28.39 & 0.06553 & \texttt{2,479}\\
+O-HAZE & 17.375 & 16.97 & 0.16325 & \texttt{9,729}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+PSNR/SSIM của slide 29 khớp các hàng chính, nhưng FPS không khớp. Các giá trị QSS hiển thị cũng không cùng thang với phương trình~\eqref{eq:qss}. Chẳng hạn, dùng PSNR 29.727 và FPS 23.08 của slide 29 trong công thức 8-bit cho QSS xấp xỉ 0.33332, không phải chuỗi \texttt{17,370}. Điều này cho thấy không thể giải quyết bằng cách chỉ thay FPS mà giữ QSS cũ. Chưa có metadata đủ để xác định khác biệt đến từ precision, kích thước ảnh, pipeline hay cách tính; báo cáo không tự gán nguyên nhân.
+
+Quyết định biên soạn là sử dụng nhất quán Bảng 3--4 của bài báo, phù hợp slide 16--19 về PSNR/SSIM/FPS, và tính lại QSS. Các sai khác làm tròn nhỏ cũng được chuẩn hóa: QSS của DCP trên I-HAZE từ cặp 11.500 dB và 8.9836 FPS là 0.00195 khi làm tròn năm chữ số, trong khi slide 18 ghi 0.00197. QSS của MB-TaylorFormer V2 trên O-HAZE làm tròn là 0.00377, và của LightWaveDehaze là 0.16325; một số ô slide dùng giá trị khác ở chữ số cuối. Đây là lý do không nhập lại riêng cột QSS từ slide.
+% TODO: Xác minh timing protocol và công thức/thang cường độ của QSS ở slide 29 với tác giả nguồn.
+
+\subsection{Ma trận truy xuất nội dung chính}
+\begin{longtable}{@{}P{4.1cm}P{5.2cm}P{5.7cm}@{}}
+\caption{Vị trí nguồn của các nhóm nội dung được sử dụng.}\label{tab:provenance}\\
+\toprule Nội dung & Bài báo & Slide\\\midrule\endfirsthead
+\toprule Nội dung & Bài báo (tiếp) & Slide\\\midrule\endhead
+Bài toán và động lực & Mục 1, 3.1 & 2--5\\
+Quan sát tần số, kế thừa & Mục 2, 3.2 & 6--8 (slide 8 chỉ là minh họa khái quát)\\
+Pipeline và LFRN & Mục 3.2--3.3, Hình 1 & 9--10\\
+DEN và adapters & Mục 3.4 & 11; số liệu kiểm chứng ở 25\\
+Loss, backprop & Mục 3.5, công thức 8--9 & 12\\
+Split và phần cứng & Bảng 1--2, Mục 4.1--4.2 & 13, 32\\
+Metrics, QSS & Mục 4.3, công thức 10 & 14--15\\
+Benchmark và chi phí & Bảng 3--6, Mục 4.4--4.7 & 16--19\\
+8 nhóm ablation & Bảng 7--14, Mục 5 & 20--27\\
+Training diagnostics & Phụ lục A, Hình 3 & 30--31\\
+Sai khác số liệu & Bảng 3--4 dùng làm chuẩn & 29 cần xác minh\\
+\bottomrule
+\end{longtable}
+
+Slide 8 ghi tiêu đề WDMamba nhưng hình minh họa có chữ ``DEN + Fourier/Adapter''. Vì bài báo xác định hai residual adapters là phần bổ sung, báo cáo phân loại kế thừa/thay đổi theo mô tả của bài báo và công trình WDMamba, không theo nhãn minh họa này.
+
+\subsection{Danh sách cần bổ sung để tái lập}
+\begin{enumerate}
+\item \textbf{Mã và cấu hình kiến trúc:} đặc tả LFSSBlock, scan directions, state dimensions; padding mode; fusion chính xác; kernel/số lớp/hidden channels của DetailAdapter; activation và bias của adapters; độ sâu checkpoint WDMamba tham chiếu.
+\item \textbf{Huấn luyện:} peak LR, stage lengths, crop size, lịch EMA chi tiết, đơn vị step, frozen layers, giao thức thích nghi theo từng tập và theo từng baseline.
+\item \textbf{Dữ liệu và checkpoint:} danh sách train/validation/test theo cảnh, preprocessing, định danh trọng số và bằng chứng test không dùng cho chọn checkpoint.
+\item \textbf{Timing và profiling:} kích thước ảnh từng tập, precision, batch size đánh giá, warmup/lặp, đồng bộ CUDA, có/không I/O và sinh depth, công cụ đếm FLOPs và toán tử được hỗ trợ.
+\item \textbf{Metric protocol:} miền RGB/Y, data range, crop biên, cửa sổ SSIM, cách trung bình theo ảnh và cách clamp đầu ra.
+\item \textbf{Log và độ tin cậy:} scalar logs gốc, ranh giới stage, epoch dừng, checkpoint EMA, kết quả nhiều seed và theo từng ảnh.
+\item \textbf{Định tính và ứng dụng:} ảnh input/GT/predictions thật, failure cases; phép đo Edge, video và downstream.
+\end{enumerate}
+Các thông tin cần xác minh cũng được đánh dấu \texttt{\% TODO:} trong mã LaTeX; chúng giới hạn khả năng tái lập và không được điền bằng suy đoán.

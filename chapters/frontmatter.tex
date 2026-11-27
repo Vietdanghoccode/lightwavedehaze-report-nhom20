@@ -1,0 +1,61 @@
+\begin{center}
+{\Large\bfseries Nghiên cứu và phát triển mô hình khử sương ảnh đơn hiệu suất cao hướng tới ứng dụng trên hệ thống Edge Camera\par}
+\vspace{0.4cm}
+{\large LightWaveDehaze: Efficient Single-Image Dehazing with Wavelet--Mamba Restoration and Residual Adapters\par}
+\end{center}
+\phantomsection\addcontentsline{toc}{section}{Tóm tắt đề tài}
+\subsection*{Tóm tắt đề tài}
+Khử sương ảnh đơn cần đồng thời khôi phục cấu trúc, màu sắc và đáp ứng giới hạn thời gian xử lý của hệ thống thị giác máy tính. Báo cáo nghiên cứu LightWaveDehaze, một biến thể tinh gọn của WDMamba, hướng tới cân bằng chất lượng khôi phục và chi phí suy luận. Mô hình kế thừa phân rã Haar Wavelet và mạng phục hồi tần số thấp dựa trên Mamba; cải tiến tập trung ở mạng tăng cường chi tiết rút gọn, FeatureAdapter trong không gian đặc trưng, DetailAdapter trong không gian RGB và hàm mất mát kết hợp sai số điểm ảnh với sai số biên.
+
+Theo các kết quả được ghi nhận trong hai tài liệu nguồn, mô hình có 7.458 triệu tham số và 28.57 GFLOPs ở đầu vào $256\times256$, giảm tương ứng 33.74\% và 26.44\% so với WDMamba. Trên SOTS-ITS, SOTS-OTS, I-HAZE và O-HAZE, FPS tăng 6.77--33.63\% và SSIM tăng ở cả bốn tập. PSNR giảm 0.583--0.800 dB trên dữ liệu nhân tạo; trên hai tập kiểm thử sương thực, mỗi tập chỉ gồm năm ảnh, PSNR tăng 0.610--4.523 dB. Tám nhóm ablation trên SOTS-ITS làm rõ tác động của biểu diễn đầu vào, bộ trộn token, độ sâu mạng, adapters, nhánh Fourier và hàm loss. Hai adapters giúp tăng 0.415 dB so với mạng compact không sử dụng adapters, đạt 34.628 FPS.
+
+Các kết quả cho thấy tiềm năng tinh gọn mạng phục hồi hai giai đoạn, đồng thời còn khoảng cách PSNR với những mô hình mạnh trên sương nhân tạo. Phạm vi đã đánh giá là khử sương ảnh đơn trên GPU NVIDIA A100; triển khai Edge Camera, video, độ ổn định theo thời gian và tác vụ phát hiện/theo dõi đối tượng là các hướng cần kiểm chứng tiếp.
+
+\noindent\textbf{Từ khóa:} khử sương ảnh đơn; phục hồi ảnh; Haar Wavelet; Mamba; residual adapter; hiệu quả suy luận; Edge Camera.
+
+\begingroup\small
+\noindent\textbf{Nguồn và phạm vi:} Báo cáo tổng hợp bài báo nội bộ và slide LightWaveDehaze \citep{lightwave,slides}. Các công việc triển khai và số đo là kết quả tài liệu nguồn ghi nhận; không huấn luyện hay đo FPS lại khi biên soạn. Số liệu chính theo bài báo; hình và đường cong được trích từ PDF, biểu đồ so sánh được vẽ lại từ bảng số liệu. Đối chiếu nguồn và thông tin còn thiếu ở Phụ lục~\ref{app:audit}.\par
+\endgroup
+
+\clearpage
+\tableofcontents
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{Danh mục hình ảnh}
+\listoffigures
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{Danh mục bảng biểu}
+\listoftables
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{Danh mục từ viết tắt}
+\subsection*{Danh mục từ viết tắt}
+\begin{longtable}{@{}P{2.4cm}P{6.0cm}P{6.5cm}@{}}
+\toprule Viết tắt & Tiếng Anh & Diễn giải\\\midrule\endhead
+CAP & Color Attenuation Prior & Tiên nghiệm suy giảm màu\\
+CNN & Convolutional Neural Network & Mạng nơ-ron tích chập\\
+DCP & Dark Channel Prior & Tiên nghiệm kênh tối\\
+DEN & Detail Enhancement Network & Mạng tăng cường chi tiết\\
+DWT & Discrete Wavelet Transform & Biến đổi wavelet rời rạc\\
+EMA & Exponential Moving Average & Trung bình trượt hàm mũ của trọng số\\
+FEM & Feature Enhancement Module & Mô-đun tăng cường đặc trưng\\
+FFT & Fast Fourier Transform & Biến đổi Fourier nhanh\\
+FLOPs & Floating-Point Operations & Số phép toán dấu phẩy động\\
+FPS & Frames Per Second & Số ảnh/khung hình xử lý mỗi giây\\
+GFLOPs & Giga FLOPs & $10^9$ phép toán dấu phẩy động\\
+GT & Ground Truth & Ảnh sạch tham chiếu\\
+HWD & Haar Wavelet Downsampling & Giảm mẫu dựa trên Haar Wavelet\\
+ITS / OTS & Indoor / Outdoor Training Set & Tập huấn luyện trong nhà / ngoài trời\\
+IWT & Inverse Wavelet Transform & Biến đổi wavelet ngược\\
+LFRN & Low-Frequency Restoration Network & Mạng phục hồi tần số thấp\\
+LFSSBlock & Low-Frequency State Space Block & Khối xử lý state space ở nhánh tần số thấp\\
+LL, LH, HL, HH & Wavelet subbands & Các dải con của phân rã wavelet\\
+MAC & Multiply--Accumulate & Phép nhân--cộng tích lũy\\
+MHSA & Multi-Head Self-Attention & Tự chú ý nhiều đầu\\
+MSE & Mean Squared Error & Sai số bình phương trung bình\\
+PSNR & Peak Signal-to-Noise Ratio & Tỷ số tín hiệu cực đại trên nhiễu\\
+QSS & Quality--Speed Score & Điểm tổng hợp chất lượng--tốc độ của nghiên cứu\\
+RGB & Red, Green, Blue & Ba kênh màu đỏ, lục, lam\\
+SOTS & Synthetic Objective Testing Set & Tập kiểm thử khách quan sương nhân tạo\\
+SSIM & Structural Similarity Index & Chỉ số tương đồng cấu trúc\\
+SSM & State Space Model & Mô hình không gian trạng thái\\
+\bottomrule
+\end{longtable}

@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering\small
+\caption[Kết quả trên O-HAZE.]{Kết quả trên O-HAZE theo bản ghi dự án trong bài báo nguồn; QSS được tính lại từ PSNR và FPS.}
+\label{tab:o-haze}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+Phương pháp & PSNR (dB) & SSIM & FPS & QSS \\
+\midrule
+DCP & 14.300 & 0.5722 & 6.4763 & 0.00268 \\
+CAP & 16.780 & 0.6511 & 3.9736 & 0.00291 \\
+GridDehazeNet & 17.320 & 0.6630 & 15.2730 & 0.01267 \\
+MB-TaylorFormer V2 & 18.230 & 0.7552 & 3.6894 & 0.00377 \\
+UDPNet & 18.270 & 0.7540 & 3.2984 & 0.00341 \\
+WDMamba & 27.250 & 0.9078 & 16.2740 & 0.13287 \\
+LightWaveDehaze & \textbf{27.860} & \textbf{0.9113} & \textbf{17.3750} & \textbf{0.16325} \\
+\bottomrule
+\end{tabularx}
+\end{table}

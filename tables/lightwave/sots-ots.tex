@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering\small
+\caption[Kết quả trên SOTS-OTS.]{Kết quả trên SOTS-OTS theo bản ghi dự án trong bài báo nguồn; QSS được tính lại từ PSNR và FPS.}
+\label{tab:sots-ots}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+Phương pháp & PSNR (dB) & SSIM & FPS & QSS \\
+\midrule
+DCP & 17.100 & 0.8623 & 8.1214 & 0.00641 \\
+CAP & 21.440 & 0.9211 & 4.2621 & 0.00913 \\
+GridDehazeNet & 31.470 & 0.9840 & 18.7870 & 0.40530 \\
+MB-TaylorFormer V2 & \textbf{35.390} & \textbf{0.9879} & 3.7802 & 0.20111 \\
+UDPNet & 35.260 & 0.9877 & 3.2085 & 0.16566 \\
+WDMamba & 32.350 & 0.9739 & 28.1226 & 0.74298 \\
+LightWaveDehaze & 31.550 & 0.9749 & \textbf{37.5800} & \textbf{0.82580} \\
+\bottomrule
+\end{tabularx}
+\end{table}

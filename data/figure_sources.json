@@ -1,0 +1,68 @@
+[
+  {
+    "file": "figures/architecture/wavelet_bands.png",
+    "source": "LIGHTWAVEDEHAZE.pdf",
+    "page": 6,
+    "width": 1304,
+    "height": 978,
+    "operation": "embedded image extraction; no trace modification"
+  },
+  {
+    "file": "figures/architecture/inherited_ll_swap.png",
+    "source": "LIGHTWAVEDEHAZE.pdf",
+    "page": 7,
+    "width": 1133,
+    "height": 703,
+    "operation": "embedded image extraction; no trace modification"
+  },
+  {
+    "file": "figures/architecture/source_pipeline.png",
+    "source": "LIGHTWAVEDEHAZE.pdf",
+    "page": 9,
+    "width": 1954,
+    "height": 717,
+    "operation": "embedded image extraction; no trace modification"
+  },
+  {
+    "file": "figures/architecture/source_lfrn.png",
+    "source": "LIGHTWAVEDEHAZE.pdf",
+    "page": 10,
+    "width": 1159,
+    "height": 869,
+    "operation": "embedded image extraction; no trace modification"
+  },
+  {
+    "file": "figures/architecture/source_den.png",
+    "source": "LIGHTWAVEDEHAZE.pdf",
+    "page": 11,
+    "width": 1924,
+    "height": 550,
+    "operation": "embedded image extraction; no trace modification"
+  },
+  {
+    "file": "figures/architecture/source_backprop.png",
+    "source": "LIGHTWAVEDEHAZE.pdf",
+    "page": 12,
+    "width": 1932,
+    "height": 777,
+    "operation": "embedded image extraction; no trace modification"
+  },
+  {
+    "file": "figures/training/psnr.png",
+    "source": "main (1).pdf",
+    "page": 10,
+    "operation": "embedded image extraction; unchanged source traces"
+  },
+  {
+    "file": "figures/training/ssim.png",
+    "source": "main (1).pdf",
+    "page": 10,
+    "operation": "embedded image extraction; unchanged source traces"
+  },
+  {
+    "file": "figures/training/mse.png",
+    "source": "main (1).pdf",
+    "page": 10,
+    "operation": "embedded image extraction; unchanged source traces"
+  }
+]

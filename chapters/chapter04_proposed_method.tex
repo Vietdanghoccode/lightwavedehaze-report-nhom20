@@ -1,0 +1,172 @@
+\section{Phương pháp đề xuất -- LightWaveDehaze}
+\label{ch:method}
+Chương này trình bày kiến trúc và các thành phần được tài liệu nguồn xác nhận. Các biểu thức dạng toán tử được dùng để diễn giải chức năng; khi nguồn không cho phép xác định chi tiết lớp, báo cáo không tự gán kernel, số kênh hay activation chưa được cung cấp.
+
+\subsection{Kiến trúc tổng thể}
+Gọi $\widetilde I=P(I)$ là ảnh sau padding để phù hợp các mức giảm mẫu và $C_{H,W}$ là phép crop về kích thước gốc. Pipeline được viết thành
+\begin{align}
+ (L,H_1,H_2,H_3)&=\operatorname{DWT}(\widetilde I),\label{eq:dwt}\\
+ \widehat L&=L+R_\theta(L)=\operatorname{LFRN}_\theta(L),\label{eq:lfrn}\\
+ I_0&=\operatorname{IWT}(\widehat L,H_1,H_2,H_3),\label{eq:iwt}\\
+ Q&=\operatorname{DEN}_{\phi,\alpha}(I_0),\label{eq:den}\\
+ Y&=C_{H,W}\left[Q+D_\gamma(Q)\right].\label{eq:output}
+\end{align}
+$R_\theta$ dự đoán residual thấp tần; $\phi$ là tham số DEN compact, $\alpha$ là tham số các FeatureAdapters; $D_\gamma$ là DetailAdapter. Các phương trình~\eqref{eq:dwt}--\eqref{eq:iwt} biểu diễn phần kế thừa. Các thay đổi chính nằm ở độ sâu DEN và adapters trong các phương trình~\eqref{eq:den}--\eqref{eq:output}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=Latex,box/.style={draw,rounded corners,align=center,minimum height=13mm,text width=24mm,font=\small},arr/.style={->,thick}]
+\node[box] (input) at (0,0) {Ảnh có sương\\$\widetilde I$};
+\node[box,fill=inherited] (dwt) at (3.4,0) {Haar\\DWT};
+\node[box,fill=inherited] (lfrn) at (6.8,0) {LFRN\\Wavelet--Mamba};
+\node[box,fill=inherited] (iwt) at (10.2,0) {Haar\\IWT};
+\node[box,fill=modified,text width=30mm] (den) at (10.2,-2.5) {Compact DEN\\+ FeatureAdapters};
+\node[box,fill=added] (detail) at (6.5,-2.5) {DetailAdapter\\$D_\gamma(Q)$};
+\node[draw,circle] (sum) at (3.4,-2.5) {$+$};
+\node[box] (out) at (0,-2.5) {Crop\\$Y$};
+\draw[arr] (input)--(dwt);
+\draw[arr] (dwt)--node[above]{$L$}(lfrn);
+\draw[arr] (lfrn)--node[above]{$\widehat L$}(iwt);
+\draw[arr] (iwt)--node[right]{$I_0$}(den);
+\draw[arr] (den)--node[above]{$Q$}(detail);
+\draw[arr] (detail)--(sum);\draw[arr] (sum)--(out);
+\draw[arr] (dwt.north)--++(0,.8) -| node[pos=.25,above]{$H_1,H_2,H_3$ được giữ lại}(iwt.north);
+\draw[arr] (den.south)--++(0,-.8)-|(sum.south);
+\node[font=\small,fill=white,inner sep=2pt] at (7,-3.95) {$Q$};
+\node[font=\small] at (5.1,-4.7) {\colorbox{inherited}{Kế thừa}\quad\colorbox{modified}{Tinh gọn}\quad\colorbox{added}{Bổ sung}};
+\end{tikzpicture}}
+\caption[Kiến trúc tổng thể LightWaveDehaze.]{Sơ đồ thông tin LightWaveDehaze được vẽ lại theo bài báo nguồn \citep{lightwave}. Nhánh đi tắt từ $Q$ bảo đảm residual RGB được cộng đúng một lần. FeatureAdapters là thành phần bổ sung bên trong DEN.}
+\label{fig:pipeline}
+\end{figure}
+
+Hình~\ref{fig:pipeline} phân biệt rõ việc giảm kích thước xử lý của LFRN với tái tạo đầy đủ ảnh RGB. Ảnh $I_0$ chỉ là đầu ra thô sau phục hồi thấp tần; $Q$ là đầu ra DEN trước hiệu chỉnh RGB; $Y$ là kết quả cuối. Việc đặt tên tách biệt tránh nhầm lẫn ký hiệu $I_0$ ở cả đầu vào và đầu ra DEN trong hình slide gốc. Padding và crop được nêu ở mức chức năng vì nguồn chưa xác định chế độ padding và bội kích thước bắt buộc.
+% TODO: Xác nhận padding mode, bội kích thước đầu vào và thứ tự clamp/crop từ mã mô hình.
+
+\subsection{Low-Frequency Restoration Network}
+\subsubsection{Phân rã Haar và xử lý LL}
+Với ảnh RGB đã padding kích thước $3\times\widetilde H\times\widetilde W$, mỗi dải con có kích thước $3\times\widetilde H/2\times\widetilde W/2$. Nhánh học toàn cục chỉ nhận LL, nên số vị trí đầu tiên bằng $\widetilde H\widetilde W/4$. DWT không nén mất mát khi giữ đủ dải; IWT tái tạo RGB từ LL đã thay đổi và ba dải cao ban đầu. Do các dải cao chưa được làm sạch trực tiếp, $I_0$ vẫn cần tinh chỉnh.
+
+\subsubsection{Encoder--Decoder, LFSSBlock và residual learning}
+Ảnh LL được chiếu sang không gian đặc trưng, đi qua các mức encoder với Haar-based downsampling (HWD), bộ xử lý Mamba và các skip connections. Decoder tăng mẫu, kết hợp thông tin từ encoder tại độ phân giải tương ứng, rồi chiếu về ba kênh. Đường residual ở phương trình~\eqref{eq:lfrn} giúp mạng học phần thay đổi thay vì phải tái tạo toàn bộ cấu trúc LL từ đầu.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.82\linewidth]{figures/architecture/source_lfrn.png}
+\caption[Kiến trúc LFRN: encoder--decoder, HWD và Mamba.]{Sơ đồ LFRN trích từ slide 10 \citep{slides}, minh họa đường encoder--decoder, HWD, Mamba và skip connections. Hình nguồn biểu diễn mỗi cụm bằng một khối; số LFSSBlocks thực tế được xác định bởi cấu hình stage trong văn bản.}
+\label{fig:lfrn}
+\end{figure}
+
+Trong LFSSBlock, Mamba thực hiện mô hình hóa phụ thuộc xa qua trạng thái chọn lọc, thay vì tạo ma trận attention toàn cục giữa mọi cặp vị trí. Lợi thế bậc độ phức tạp chỉ áp dụng khi các kích thước nội bộ được giữ cố định. Tích chập, projection, đường quét và bộ nhớ vẫn góp phần vào độ trễ. Hai tài liệu không cung cấp đặc tả đầy đủ kích thước trạng thái, expansion, normalization hay hướng quét, nên Hình~\ref{fig:lfrn} được dùng như sơ đồ chức năng chứ không phải cấu hình triển khai có thể tái tạo từng lớp.
+% TODO: Bổ sung đặc tả LFSSBlock, state dimension, scan directions và activation từ mã nguồn.
+
+\subsubsection{Cấu hình độ sâu và tái tạo}
+Nguồn ghi cấu hình $[a,b,c,d]$ được lặp trong encoder--decoder theo tổng số LFSSBlocks
+\begin{equation}
+ N_{\mathrm{LFSS}}=3a+2b+2c+2d.
+ \label{eq:blockcount}
+\end{equation}
+Với $[1,2,2,4]$, tổng là $3+4+4+8=19$; hai cấu hình đối chứng $[1,1,1,2]$ và $[2,3,3,6]$ lần lượt có 11 và 30 blocks. Số 19 là tổng toàn nhánh theo quy tắc nguồn, không phải chỉ tổng bốn phần tử bằng 9. Sau dự đoán residual LL, IWT đưa đặc trưng về không gian RGB theo phương trình~\eqref{eq:iwt}; crop cuối giữ kích thước đầu ra bằng đầu vào ban đầu.
+
+\subsection{Compact Detail Enhancement Network}
+\subsubsection{Nguyên lý và cấu hình rút gọn}
+DEN học cách tăng cường các cấu trúc cục bộ và sửa sai lệch còn lại trên $I_0$. Cấu hình được chọn có ba refinement groups, mỗi group hai U-Blocks, tức sáu U-Blocks theo nhóm. Trong sơ đồ nguồn, U-Block gồm downsampling, khối Mamba, upsampling và đường skip. Các group được đặt liên tiếp; đầu ra của nhiều group được hợp nhất bằng channel attention trước phép chiếu RGB.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{figures/architecture/source_den.png}
+\caption[DEN, refinement group, U-Block và fusion.]{DEN và cấu trúc refinement group, U-Block, fusion; trích slide 11 \citep{slides}. FeatureAdapter $16\to32\to16$ nằm trước FEM. Ký hiệu đầu ra RGB trong hình nguồn được diễn giải là $Q$ trước DetailAdapter trong báo cáo.}
+\label{fig:den}
+\end{figure}
+
+Nếu $z_0=\operatorname{Conv}_{3\times3}(I_0)$ là đặc trưng đầu, luồng group có thể biểu diễn ở mức chức năng:
+\begin{align}
+ u_g&=F_{\alpha_g}(z_{g-1}),\label{eq:group1}\\
+ z_g&=z_{g-1}+\operatorname{Conv}_g\bigl(\operatorname{FEM}_g(u_g)\bigr),\quad g=1,2,3,\label{eq:group2}\\
+ Q&=\operatorname{RGBRecon}\bigl(\operatorname{CAFuse}(z_1,z_2,z_3)\bigr).\label{eq:fusion}
+\end{align}
+Đây là cách mô tả tương ứng với sơ đồ nhóm, không tự ấn định phép nối/cộng cụ thể bên trong CAFuse. So với mở rộng lại DEN, cấu hình hai block được lựa chọn vì QSS tốt nhất trong ba độ sâu được đo. Nguồn chưa cung cấp số U-Blocks chính xác của checkpoint WDMamba tham chiếu, nên không gán cấu hình bốn block của ablation là toàn bộ WDMamba gốc.
+% TODO: Xác nhận độ sâu DEN checkpoint WDMamba và phép fusion chính xác từ cấu hình.
+
+\subsubsection{Feature Enhancement Module: Spatial và Fourier Branch}
+FEM kết hợp nhánh không gian với nhánh Fourier trên bản đồ đặc trưng. Nhánh không gian khai thác quan hệ lân cận, phù hợp đường biên và kết cấu. Nhánh tần số khai thác thông tin phân bố trên phổ để hỗ trợ tinh chỉnh. Ở mức ký hiệu có thể viết
+\begin{equation}
+ S=\mathcal S(u),\qquad V=\mathcal F^{-1}\!\left(\mathcal G(\mathcal F(u))\right),\qquad
+ \operatorname{FEM}(u)=\mathcal H(S,V),
+ \label{eq:fem}
+\end{equation}
+với $\mathcal F$ là Fourier Transform, $\mathcal G$ là xử lý miền phổ, $\mathcal H$ là hợp nhất hai nhánh. Tài liệu không đủ để xác định chính xác cách xử lý biên độ/pha, phần thực/ảo hoặc thứ tự normalization; phương trình~\eqref{eq:fem} chỉ diễn tả vai trò toán tử.
+
+Fourier trong FEM khác Haar DWT đầu mạng: một phép dùng cho tăng cường đặc trưng, một phép phân rã ảnh thành bốn dải định hướng. Bỏ nhánh Fourier trong ablation không có nghĩa bỏ mọi xử lý tần số, vì DWT, LL và IWT vẫn tồn tại. Kết quả Spatial + Fourier tăng 0.289 dB so với Spatial Only, hỗ trợ việc giữ nhánh này trong mạng compact.
+
+\subsubsection{Channel Attention Fusion}
+Hợp nhất có trọng số theo kênh cho phép nhấn mạnh những đặc trưng hữu ích từ các group, thay vì coi mọi đáp ứng là tương đương. Một cách diễn giải chức năng là gán trọng số $w_g$ phụ thuộc đặc trưng rồi hợp nhất các đáp ứng $w_g\odot z_g$. Nguồn xác nhận dùng channel attention và convolution $3\times3$ để tái tạo RGB, nhưng chưa đủ căn cứ để xác định vector trọng số được chuẩn hóa bằng softmax hay sigmoid. Tính thích nghi này phù hợp vai trò tinh chỉnh sau phục hồi thô; không được diễn giải như một biến thể global spatial MHSA.
+
+\subsection{FeatureAdapter}
+FeatureAdapter hiệu chỉnh biểu diễn trung gian trong mỗi refinement group. Đầu vào có 16 kênh, pointwise convolution $1\times1$ mở lên 32 kênh, depthwise convolution $5\times5$ trộn thông tin theo không gian cho từng kênh, rồi pointwise projection đưa về 16 kênh. Với $z\in\R^{16\times h\times w}$:
+\begin{align}
+ A_\alpha(z)&=W_{\mathrm{out}}^{1\times1}\!\left[\sigma_2\!\left(K_{\mathrm{dw}}^{5\times5}*
+     \sigma_1\!\left(W_{\mathrm{in}}^{1\times1}*z\right)\right)\right],\label{eq:feature-adapter}\\
+ F_\alpha(z)&=z+A_\alpha(z).\label{eq:feature-residual}
+\end{align}
+Các ký hiệu $\sigma_1,\sigma_2$ biểu diễn phi tuyến ở mức khái quát; loại activation và bias chưa được nguồn chỉ rõ. Depthwise convolution xử lý riêng từng kênh nên chi phí khác tích chập đầy đủ, còn pointwise projections trộn thông tin giữa các kênh. Mục đích mở kênh là tạo không gian hiệu chỉnh rộng hơn trước khi thu về biểu diễn gốc, không làm thay đổi kích thước của đường residual.
+
+Nếu chỉ đếm các trọng số convolution trong cấu trúc được mô tả, bỏ bias và mọi lớp chưa xác nhận, một adapter có
+\begin{equation}
+ 16\cdot32+32\cdot25+32\cdot16=1{,}824
+ \label{eq:adapter-weightcount}
+\end{equation}
+trọng số. Đây là ước lượng giải tích cho ba convolution, không phải kết quả profiling Parameters riêng adapter; tổng chi phí hai loại adapter chưa được tài liệu tách riêng. Convolution cuối được zero-initialize, nên $A_\alpha(z)=0$ ở thời điểm chèn và $F_\alpha(z)=z$. Cơ chế này bảo toàn đầu ra ban đầu của mạng compact, không bảo đảm đầu ra đó bằng mô hình WDMamba đầy đủ.
+
+\subsection{DetailAdapter}
+FeatureAdapter làm việc trước khi tái tạo RGB, còn DetailAdapter dự đoán trực tiếp phần bù trong không gian ảnh. Với $Q\in\R^{3\times\widetilde H\times\widetilde W}$, $D_\gamma(Q)$ có cùng kích thước và chỉ trả về residual. Do đó
+\begin{equation}
+ Y_{\mathrm{pad}}=Q+D_\gamma(Q),\qquad D_\gamma(Q)\big|_{\mathrm{init}}=0.
+ \label{eq:detailadapter}
+\end{equation}
+Lớp convolution cuối được khởi tạo bằng không; cách khởi tạo này giúp hiệu chỉnh bắt đầu từ trạng thái không tác động rồi được học qua gradient. Ở bước đầu, gradient có thể cập nhật lớp chiếu cuối, sau đó các lớp trước dần tham gia khi đường hiệu chỉnh khác không.
+
+Về hợp đồng đầu ra, $D_\gamma$ không đồng thời trả $Q+D_\gamma(Q)$ để lại cộng thêm $Q$ bên ngoài; nếu làm vậy sẽ cộng ảnh nền hai lần. Phương trình~\eqref{eq:output} và Hình~\ref{fig:pipeline} thể hiện chỉ một phép cộng. Hai tài liệu không mô tả đủ kernel, độ rộng ẩn và số lớp của DetailAdapter, nên báo cáo không dựng một cấu trúc RGB cụ thể rồi nhận là kiến trúc đã triển khai.
+% TODO: Bổ sung số lớp, kernel, hidden channels và activation của DetailAdapter từ mã nguồn.
+
+Sự khác nhau về vị trí tạo cơ sở cho tính bổ sung: FeatureAdapter thay đổi thông tin mà FEM và fusion sẽ xử lý; DetailAdapter sửa sai còn lại sau phép chiếu RGB. Tuy nhiên, khả năng bổ sung cần được chứng minh bằng kết quả có/không từng module, không thể suy ra từ vị trí đơn thuần. Mục~\ref{sec:adapter-ablation} cung cấp phép kiểm tra trực tiếp này.
+
+\subsection{Hàm mất mát và chiến lược huấn luyện}
+\label{sec:loss}
+Với $N$ phần tử điểm ảnh--kênh trong ảnh dự đoán $Y$ và ảnh sạch $J$, các thành phần giám sát là
+\begin{align}
+ \mathcal L_{\mathrm{MSE}}&=\frac1N\sum_{i=1}^N(Y_i-J_i)^2,\label{eq:mse}\\
+ \mathcal L_1&=\frac1N\sum_{i=1}^N|Y_i-J_i|,\label{eq:l1}\\
+ \mathcal L_{\mathrm{edge}}&=\frac12\sum_{d\in\{h,w\}}
+   \mean\left|\Delta_dY-\Delta_dJ\right|,\label{eq:edge}\\
+ \mathcal L&=\mathcal L_{\mathrm{MSE}}+0.02\mathcal L_1+0.01\mathcal L_{\mathrm{edge}}.\label{eq:loss}
+\end{align}
+$\Delta_h$ và $\Delta_w$ là sai phân hữu hạn dọc/ngang, ví dụ $\Delta_hY_{c,u,v}=Y_{c,u+1,v}-Y_{c,u,v}$. Mean của mỗi hướng lấy trên các vị trí sai phân hợp lệ; cách xử lý biên chính xác cần kiểm tra trong mã khi tái lập.
+
+MSE phạt mạnh sai số lớn và phù hợp mục tiêu phục hồi theo điểm ảnh. L1 bổ sung thước đo tuyến tính theo độ lệch tuyệt đối, làm thay đổi cách phân bổ gradient cho sai số nhỏ/lớn. Edge loss buộc thay đổi cường độ cục bộ gần ảnh tham chiếu, hỗ trợ bảo toàn đường biên. Các vai trò này là động lực thiết kế; bằng chứng tác dụng trong mạng được đo ở nhóm ablation loss. Không thể kết luận bộ trọng số 0.02/0.01 là tối ưu toàn cục vì chưa có khảo sát hệ số.
+
+Mô hình được khởi tạo từ trọng số tham chiếu và thích nghi với cặp ảnh bằng AdamW \citep{adamw}. Loss tính trên ảnh RGB cuối; gradient đi qua DetailAdapter, DEN, IWT và LFRN. DWT/IWT là các toán tử tuyến tính khả vi, không cần tham số học để truyền gradient. Phép cập nhật có thể biểu diễn khái quát bởi $\Theta_{t+1}=\operatorname{AdamW}(\Theta_t,\nabla_\Theta\mathcal L)$, với $\Theta=(\theta,\phi,\alpha,\gamma)$ chỉ tập tham số có thể học; danh sách lớp được đóng băng nếu có chưa được cung cấp.
+
+Các thành phần loss chỉ được sử dụng khi huấn luyện và không thêm phép toán vào đồ thị suy luận. Trái lại, adapters thực sự bổ sung tính toán khi suy luận; việc hai loại thay đổi có cùng mục tiêu chất lượng không làm chi phí triển khai của chúng giống nhau.
+
+\subsection{Tổng hợp các cải tiến so với WDMamba}
+\begin{table}[htbp]
+\centering\small
+\caption{Phạm vi kế thừa và thay đổi của LightWaveDehaze theo tài liệu nguồn.}
+\label{tab:method-changes}
+\begin{tabularx}{\linewidth}{@{}P{2.5cm}YYP{2.6cm}@{}}
+\toprule Thành phần & WDMamba tham chiếu & LightWaveDehaze & Loại thay đổi\\\midrule
+Haar DWT/IWT & Phân rã và tái tạo wavelet & Giữ cơ chế phân rã/tái tạo & Kế thừa\\
+LFRN, Mamba & Phục hồi thấp tần đa tỷ lệ & Giữ hướng thiết kế; cấu hình $[1,2,2,4]$ & Kế thừa, kiểm tra độ sâu\\
+DEN & Tăng cường chi tiết sau IWT & 3 groups, 2 U-Blocks/group & Tinh gọn\\
+FEM, Fourier, channel attention & Xử lý không gian/tần số, hợp nhất & Giữ trong nhánh compact & Kế thừa, đánh giá ablation\\
+FeatureAdapter & Không thuộc phần bổ sung của baseline được so sánh & $16\to32\to16$, DWConv $5\times5$ & Bổ sung ở đặc trưng\\
+DetailAdapter & Không thuộc phần bổ sung của baseline được so sánh & Residual RGB sau DEN, cộng một lần & Bổ sung ở ảnh\\
+Huấn luyện & Có regularization tương phản tự dẫn hướng trong công trình gốc & MSE $+0.02$L1 $+0.01$Edge khi thích nghi & Điều chỉnh mục tiêu học\\
+Thực nghiệm & Mô hình đối chứng trong bản ghi dự án & 4 tập dữ liệu, 8 nhóm ablation & Đóng góp thực nghiệm\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:method-changes} nhấn mạnh tính chất thích nghi compact. So sánh cuối cùng với WDMamba là so sánh toàn hệ thống được ghi nhận, bao gồm cấu hình và quá trình thích nghi; không được dùng riêng chênh lệch PSNR đó để quy toàn bộ tác dụng cho adapters. Bằng chứng về adapters nằm ở phép so sánh trên cùng mạng compact, còn bằng chứng tiết giảm chi phí nằm ở bảng Parameters/GFLOPs và ablation độ sâu DEN.
+
+\subsection*{Kết luận chương}
+LightWaveDehaze phân bổ xử lý toàn cục vào LL, giữ tái tạo đầy đủ qua IWT và dùng nhánh chi tiết compact cùng hai hiệu chỉnh dư. Thiết kế có hợp đồng đầu ra rõ ràng và loss chỉ tính trên RGB cuối. Chương~\ref{ch:experiments} trình bày cách đánh giá các lựa chọn này bằng dữ liệu và chỉ số đã được nguồn ghi nhận.
