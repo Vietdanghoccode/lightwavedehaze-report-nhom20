@@ -1,8 +1,8 @@
-\section{Tổng quan và phát biểu bài toán}
+\section{Giới thiệu}
 \label{ch:introduction}
-Chương này xác định bài toán khử sương ảnh đơn và các ràng buộc khi đưa mô hình phục hồi ảnh vào hệ thống camera. Trọng tâm là xây dựng mục tiêu có thể kiểm chứng, làm cơ sở cho khảo sát và thiết kế ở các chương tiếp theo.
+Nghiên cứu tập trung vào bài toán khử sương ảnh đơn với yêu cầu đồng thời về chất lượng phục hồi và hiệu quả suy luận. LightWaveDehaze được phát triển trên nền tảng Wavelet--Mamba, với các cải tiến ở nhánh tăng cường chi tiết và cơ chế hiệu chỉnh dư nhằm hướng tới ứng dụng trên hệ thống camera.
 
-\subsection{Bối cảnh nghiên cứu}
+\subsection{Bối cảnh và đặt vấn đề}
 Sương mù làm ánh sáng từ vật thể bị suy giảm trên đường truyền đến cảm biến, đồng thời bổ sung ánh sáng tán xạ từ môi trường. Ảnh quan sát vì vậy giảm độ tương phản, lệch màu và mất khả năng phân biệt các chi tiết ở xa. Những đường biên quan trọng như mép phương tiện, biển báo hoặc người đi bộ có thể trở nên mờ nhạt. Sự suy giảm không đồng đều theo chiều sâu cảnh khiến một phép tăng tương phản toàn cục khó phục hồi đồng thời cả vùng gần và vùng xa.
 
 Trong camera giám sát và giao thông thông minh, ảnh kém chất lượng vừa ảnh hưởng tới quan sát của con người vừa có thể gây khó khăn cho các hệ thống thị giác máy tính. Khử sương có tiềm năng đóng vai trò tiền xử lý cho phát hiện đối tượng (Object Detection) và theo dõi đối tượng (Object Tracking). Tuy nhiên, cải thiện chất lượng ảnh theo PSNR hoặc SSIM chưa đủ để khẳng định tăng độ chính xác phát hiện hay độ ổn định quỹ đạo. Các tác vụ này cần bộ đo và thực nghiệm riêng.
@@ -31,28 +31,28 @@ Nếu biết $t$ và $A$, có thể viết $J(x)=[I(x)-A]/t(x)+A$. Nhưng khi $t
 \end{itemize}
 
 \subsection{Mục tiêu nghiên cứu}
-Mục tiêu tổng quát là xây dựng một biến thể khử sương hiệu quả của WDMamba, duy trì cấu trúc phục hồi hai giai đoạn nhưng giảm chi phí mạng tăng cường chi tiết. Các mục tiêu cụ thể gồm: giảm số tham số và GFLOPs so với mô hình tham chiếu; tăng FPS trong cùng bản ghi đánh giá; duy trì chất lượng ở mức phù hợp với sự đánh đổi; và kiểm chứng các lựa chọn thiết kế bằng ablation.
+Mục tiêu tổng quát là phát triển một biến thể khử sương hiệu quả của WDMamba, duy trì cấu trúc phục hồi hai giai đoạn nhưng giảm chi phí mạng tăng cường chi tiết. Các mục tiêu cụ thể gồm: giảm số tham số và GFLOPs so với mô hình tham chiếu; tăng FPS trong thiết lập đánh giá; hạn chế suy giảm chất lượng sau tinh gọn; và kiểm chứng vai trò của từng cải tiến bằng thí nghiệm loại bỏ thành phần (ablation study).
 
 Bài toán có thể được diễn giải theo tối ưu nhiều mục tiêu:
 \begin{equation}
  \min_\theta \left(\mathcal{E}_{\mathrm{restore}}(\theta),\ C_{\mathrm{compute}}(\theta),\ T_{\mathrm{infer}}(\theta)\right),
  \label{eq:multiobjective}
 \end{equation}
-với $\mathcal{E}_{\mathrm{restore}}$ là sai số khôi phục, $C_{\mathrm{compute}}$ là chi phí và $T_{\mathrm{infer}}$ là thời gian suy luận. Đây là cách phát biểu định hướng, không phải một hàm mục tiêu được tối ưu trực tiếp trong mã huấn luyện nguồn. Hàm loss triển khai cụ thể được trình bày tại Mục~\ref{sec:loss}.
+với $\mathcal{E}_{\mathrm{restore}}$ là sai số khôi phục, $C_{\mathrm{compute}}$ là chi phí và $T_{\mathrm{infer}}$ là thời gian suy luận. Đây là cách phát biểu định hướng, không phải một hàm mục tiêu được tối ưu trực tiếp khi huấn luyện. Hàm loss triển khai cụ thể được trình bày tại Mục~\ref{sec:loss}.
 
 \subsection{Phạm vi nghiên cứu}
-Nguồn cung cấp kết quả trên SOTS-ITS, SOTS-OTS, I-HAZE và O-HAZE, so sánh LightWaveDehaze với sáu phương pháp khác, cùng tám nhóm ablation trên SOTS-ITS \citep{lightwave,slides}. Phép đo được báo cáo trên NVIDIA A100-SXM4-80GB. Không có bằng chứng đã triển khai trên Edge Camera hoặc đo video đầu-cuối. Vì vậy, ``hướng tới Edge Camera'' là định hướng ứng dụng, còn kết quả được xác nhận hiện tại thuộc phạm vi ảnh đơn.
+Thực nghiệm đánh giá LightWaveDehaze trên SOTS-ITS, SOTS-OTS, I-HAZE và O-HAZE, so sánh với sáu phương pháp đối chứng và thực hiện tám nhóm ablation trên SOTS-ITS. Các phép đo được thực hiện trên NVIDIA A100-SXM4-80GB. Nghiên cứu giới hạn ở khử sương ảnh đơn; triển khai trên Edge Camera và đánh giá video đầu-cuối thuộc giai đoạn phát triển tiếp theo.
 
-Việc tổng hợp dựa trên hai PDF và các hình, bảng chứa trong đó. Dự án LaTeX hiện tại không cung cấp mã mô hình, danh sách ảnh chia tập hay trọng số để tái lập độc lập các phép đo. Những giới hạn này được dùng để xác định mức độ kết luận phù hợp, không được thay bằng các thông số tự suy đoán.
+Chất lượng phục hồi được đánh giá bằng PSNR và SSIM; hiệu quả suy luận được đánh giá bằng FPS, số tham số và GFLOPs. Chỉ số QSS được sử dụng bổ trợ để phân tích sự đánh đổi chất lượng--tốc độ trong từng tập dữ liệu. Các kết luận được xác lập trong phạm vi cấu hình và điều kiện thực nghiệm đã khảo sát.
 
 \subsection{Đóng góp chính của đề tài}
-Theo phạm vi triển khai được tài liệu nguồn ghi nhận, các đóng góp gồm:
+Các đóng góp chính của nghiên cứu gồm:
 \begin{enumerate}
 \item Xây dựng biến thể compact của pipeline WDMamba, với DEN gồm ba refinement groups, mỗi group hai U-Blocks, đồng thời bổ sung adapters ở mức đặc trưng và ảnh RGB.
 \item Sử dụng hàm loss giám sát tổng hợp MSE, L1 và edge để thích nghi mô hình; đánh giá chất lượng, FPS và chi phí tính toán trên bốn tập dữ liệu.
 \item Thực hiện tám nhóm ablation, bao gồm phép so sánh trực tiếp hai adapters, và phân tích chất lượng--tốc độ bằng các chỉ số gốc cùng QSS bổ trợ.
 \end{enumerate}
-Haar Wavelet, Mamba, LFRN và nguyên lý phục hồi tần số thấp trước rồi tăng cường chi tiết được kế thừa từ WDMamba \citep{wdmamba}; chúng không được xem là phát minh mới của LightWaveDehaze.
+Trên nền tảng Haar Wavelet, Mamba, LFRN và quy trình phục hồi hai giai đoạn của WDMamba \citep{wdmamba}, nghiên cứu tập trung cải tiến nhánh chi tiết, bổ sung adapters và đánh giá hiệu quả của cấu hình tinh gọn.
 
-\subsection*{Kết luận chương}
-Bài toán cần giải quyết là giảm chi phí suy luận trong khi vẫn giữ khả năng phục hồi ảnh có ý nghĩa. Phạm vi ảnh đơn và phần cứng đánh giá đã được xác định rõ. Chương~\ref{ch:related} khảo sát các hướng tiếp cận để làm rõ vì sao kiến trúc Wavelet--Mamba phù hợp làm điểm xuất phát.
+\subsection*{Tổng kết phần giới thiệu}
+Bài toán cần giải quyết là giảm chi phí suy luận trong khi vẫn giữ khả năng phục hồi ảnh có ý nghĩa. Phạm vi ảnh đơn và phần cứng đánh giá đã được xác định rõ. Phần~\ref{ch:related} trình bày các hướng tiếp cận và cơ sở lý thuyết để làm rõ vì sao kiến trúc Wavelet--Mamba phù hợp làm điểm xuất phát.

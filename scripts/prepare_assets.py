@@ -132,7 +132,7 @@ def tables_and_data():
         writer=csv.writer(f)
         writer.writerow(["dataset","method","psnr_db","ssim","fps","qss_recomputed","source"])
         for dataset,rows in RESULTS.items():
-            lines=[r"\begin{table}[htbp]",r"\centering\small",r"\caption[Kết quả trên "+dataset+r".]{Kết quả trên "+dataset+r" theo bản ghi dự án trong bài báo nguồn; QSS được tính lại từ PSNR và FPS.}",r"\label{tab:"+dataset.lower()+r"}",r"\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}",r"\toprule",r"Phương pháp & PSNR (dB) & SSIM & FPS & QSS \\",r"\midrule"]
+            lines=[r"\begin{table}[htbp]",r"\centering\small",r"\caption[Kết quả trên "+dataset+r".]{Kết quả trên "+dataset+r"; QSS được tính từ PSNR và FPS.}",r"\label{tab:"+dataset.lower()+r"}",r"\begin{tabularx}{\linewidth}{|Y|r|r|r|r|}",r"\hline",r"\textbf{Phương pháp} & \textbf{PSNR (dB)} & \textbf{SSIM} & \textbf{FPS} & \textbf{QSS} \\",r"\hline"]
             maxima=[max(r[i] for r in rows) for i in range(3)]
             for method,(p,s,fps) in zip(METHODS,rows):
                 q=qss(p,fps)
@@ -141,8 +141,8 @@ def tables_and_data():
                 for i,v in enumerate([p,s,fps]):
                     if v==maxima[i]: values[i]=r"\textbf{"+values[i]+"}"
                 if method==METHODS[-1]: values[-1]=r"\textbf{"+values[-1]+"}"
-                lines.append(method+" & "+" & ".join(values)+r" \\")
-            lines.extend([r"\bottomrule",r"\end{tabularx}",r"\end{table}"])
+                lines.append(method+" & "+" & ".join(values)+r" \\\hline")
+            lines.extend([r"\end{tabularx}",r"\end{table}"])
             (ROOT/"tables/lightwave"/(dataset.lower()+".tex")).write_text("\n".join(lines)+"\n")
     with (data_dir/"ablation.csv").open("w",newline="") as f:
         w=csv.writer(f)

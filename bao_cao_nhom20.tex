@@ -1,10 +1,13 @@
 % !TeX program = xelatex
 \documentclass[12pt,a4paper]{article}
 
+\newcommand{\TenDaiHoc}{ĐẠI HỌC QUỐC GIA HÀ NỘI}
 \newcommand{\TenTruong}{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}
-\newcommand{\TenKhoa}{KHOA CÔNG NGHỆ THÔNG TIN}
 \newcommand{\TenBaoCao}{BÁO CÁO CUỐI KỲ}
 \newcommand{\TenMonHoc}{Các vấn đề hiện đại trong công nghệ thông tin}
+% Đối số tùy chọn cho phép xuống dòng có chủ ý trên bìa, giữ một nguồn tên đề tài.
+\newcommand{\TenDeTai}[1][ ]{Nghiên cứu và phát triển mô hình#1khử sương ảnh đơn hiệu suất cao hướng tới#1ứng dụng trên hệ thống Edge Camera}
+\newcommand{\MaLop}{INT3507 1}
 \newcommand{\DiaDiem}{Hà Nội}
 \newcommand{\NamBaoCao}{2026}
 
@@ -14,21 +17,21 @@
     {Select XeLaTeX instead of pdfLaTeX.}
 \fi
 \usepackage{fontspec}
-\IfFontExistsTF{TeX Gyre Termes}
-  {\setmainfont{TeX Gyre Termes}}
-  {\IfFontExistsTF{Times New Roman}
-    {\setmainfont{Times New Roman}}
-    {\setmainfont{Liberation Serif}}}
-\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=2cm]{geometry}
-\usepackage{setspace}
-\setstretch{1.3}
-\setlength{\parindent}{1.25cm}
-\setlength{\parskip}{6pt}
+% Latin Modern là bản OpenType của họ Computer Modern dùng trong Template.pdf.
+\setmainfont{Latin Modern Roman}
+\usepackage[a4paper,top=3cm,bottom=3cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{setspace,indentfirst,etoolbox}
+\setstretch{1}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
 \usepackage{array,tabularx,graphicx}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
-\usepackage{amsmath,amssymb,booktabs,longtable,multirow}
-\usepackage{xcolor,tikz,caption,enumitem,titlesec,fancyhdr,placeins}
+\usepackage{amsmath,amssymb,longtable,multirow}
+\usepackage[table]{xcolor}
+\usepackage{tikz,caption,enumitem,titlesec,placeins}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\arrayrulewidth}{0.4pt}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{url}
@@ -36,103 +39,110 @@
 \definecolor{modified}{HTML}{FFF0D7}
 \definecolor{added}{HTML}{DDF0E9}
 \definecolor{accent}{HTML}{006D77}
-\titleformat{\section}{\Large\bfseries}{Chương \thesection.}{0.6em}{}
-\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\definecolor{workheader}{HTML}{B9D9EE}
+\definecolor{workbody}{HTML}{EAF4FB}
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
 \setcounter{secnumdepth}{3}
-\setcounter{tocdepth}{2}
+\setcounter{tocdepth}{3}
 \numberwithin{equation}{section}
-\numberwithin{figure}{section}
-\numberwithin{table}{section}
 \renewcommand{\contentsname}{Mục lục}
 \renewcommand{\listfigurename}{Danh mục hình ảnh}
-\renewcommand{\listtablename}{Danh mục bảng biểu}
+\renewcommand{\listtablename}{Danh sách bảng}
 \renewcommand{\figurename}{Hình}
 \renewcommand{\tablename}{Bảng}
-\renewcommand{\refname}{Tài liệu tham khảo}
-\captionsetup{font=small,labelfont=bf,skip=8pt}
-\setlist[itemize]{noitemsep,topsep=4pt,leftmargin=1.8em}
-\setlist[enumerate]{noitemsep,topsep=4pt,leftmargin=1.8em}
+\renewcommand{\refname}{Danh mục tài liệu tham khảo}
+\renewcommand{\bibsection}{\section{\refname}\label{sec:references}}
+\captionsetup{font=normalsize,labelfont=normalfont,labelsep=colon,skip=10pt}
+\setlist[itemize]{itemsep=0.4em,parsep=0pt,topsep=0.5em,leftmargin=1.5em}
+\setlist[enumerate]{itemsep=0.4em,parsep=0pt,topsep=0.5em,leftmargin=2.5em}
 \setlength{\emergencystretch}{2em}
-\setlength{\headheight}{16pt}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small LightWaveDehaze}
-\fancyhead[R]{\small Báo cáo cuối kỳ -- Nhóm 20}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
+\pagestyle{plain}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\mean}{\operatorname{mean}}
 \newcommand{\ablationtable}[3]{%
   \begin{table}[htbp]\centering\small
   \caption{#1}\label{#2}
   \setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}\toprule
-  Cấu hình & PSNR & SSIM & FPS & QSS & $\Delta$QSS (\%)\\\midrule
+  \begin{tabularx}{\linewidth}{|Y|r|r|r|r|r|}\hline
+  \textbf{Cấu hình} & \textbf{PSNR} & \textbf{SSIM} & \textbf{FPS} & \textbf{QSS} & \textbf{$\Delta$QSS (\%)}\\\hline
   #3
-  \bottomrule\end{tabularx}\end{table}}
+  \end{tabularx}\end{table}}
 \usepackage{hyperref}
-\renewcommand{\theHtable}{\thesection.\arabic{table}}
 \hypersetup{
   unicode=true,
   pdftitle={Báo cáo cuối kỳ - Các vấn đề hiện đại trong công nghệ thông tin},
   pdfauthor={Nhóm 20 - Lương Duy Quân, Nguyễn Khánh Việt, Lê Minh Sơn},
   pageanchor=false,
-  colorlinks=true,linkcolor=black,citecolor=accent,urlcolor=accent,
+  colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,
   bookmarksnumbered=true
 }
 
 \begin{document}
+\newgeometry{left=2.5cm,right=2.5cm,top=2.4cm,bottom=4cm}
 \begin{titlepage}
   \centering
-  {\large\bfseries \TenTruong\par}
-  \vspace{0.3cm}
-  {\large\bfseries \TenKhoa\par}
-  \vspace{0.7cm}
-  {\includegraphics[width=3.5cm]{figures/architecture/uet_rgb.png}\par}
-  \vfill
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[line width=2pt]
+      ($(current page.north west)+(2.5cm,-2cm)$)
+      rectangle ($(current page.south east)+(-2cm,2.5cm)$);
+    \draw[line width=0.4pt]
+      ($(current page.north west)+(2.6cm,-2.1cm)$)
+      rectangle ($(current page.south east)+(-2.1cm,2.6cm)$);
+  \end{tikzpicture}%
+  \setlength{\parskip}{0pt}
+  {\Large\bfseries \TenDaiHoc\par}
+  \vspace{0.15cm}
+  {\Large\bfseries \TenTruong\par}
+  \vspace{1cm}
+  {\includegraphics[width=3.7cm]{figures/architecture/uet_rgb.png}\par}
+  \vspace{1cm}
   {\Large\bfseries \TenBaoCao\par}
-  \vspace{0.5cm}
-  {\large Học phần:\par}
-  {\large\bfseries \TenMonHoc\par}
-  \vspace{0.5cm}
-  {\large\bfseries NHÓM 20\par}
+  \vspace{0.65cm}
+  \parbox{\textwidth}{\centering\Large\bfseries BỘ MÔN: \MakeUppercase{\TenMonHoc}}\par
+  \vspace{0.65cm}
+  \parbox{0.9\textwidth}{\centering\large\bfseries Chủ đề: \TenDeTai[\\]}\par
+  \ifdefempty{\MaLop}{}{%
+    \vspace{0.45cm}
+    {\Large\bfseries Lớp: \MaLop\par}
+  }
+  \vspace{0.65cm}
+  {\renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Giảng viên:} & GS.TS Lê Sỹ Vinh \\
+                        & TS Nghiêm Nguyễn Việt Dũng
+  \end{tabular}\par}
+  \vspace{0.7cm}
+  {\Large\bfseries Thành viên nhóm 20:\par}
+  \vspace{0.2cm}
+  {\large\renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}l@{\hspace{0.8cm}}l@{}}
+    \textbf{Họ và Tên} & \textbf{Mã SV} \\
+    Lương Duy Quân & 23020140 \\
+    Nguyễn Khánh Việt & 23020171 \\
+    Lê Minh Sơn & 23020144
+  \end{tabular}\par}
   \vfill
-  {\renewcommand{\arraystretch}{1.6}
-  \begin{tabularx}{0.95\textwidth}{@{}>{\bfseries}p{4.3cm}Y@{}}
-    Giảng viên: & GS.TS Lê Sỹ Vinh \\
-                & TS Nghiêm Nguyễn Việt Dũng \\[0.4cm]
-    Thành viên (MSSV): & Lương Duy Quân \hfill 23020140 \\
-                       & Nguyễn Khánh Việt \hfill 23020171 \\
-                       & Lê Minh Sơn \hfill 23020144
-  \end{tabularx}\par}
-  \vfill
-  {\large \DiaDiem, năm \NamBaoCao\par}
+  {\Large\bfseries \MakeUppercase{\DiaDiem} - \NamBaoCao\par}
 \end{titlepage}
-\pagenumbering{roman}
+\restoregeometry
+\pagenumbering{arabic}
 \hypersetup{pageanchor=true}
 \input{chapters/frontmatter}
 \clearpage
-\pagenumbering{arabic}
 \input{chapters/chapter01_introduction}
 \clearpage
-\input{chapters/chapter02_related_work}
+\input{chapters/chapter02_theoretical_background}
 \clearpage
-\input{chapters/chapter03_motivation}
+\input{chapters/chapter03_method}
 \clearpage
-\input{chapters/chapter04_proposed_method}
+\input{chapters/chapter04_results_analysis}
 \clearpage
-\input{chapters/chapter05_experiments}
+\input{chapters/chapter05_conclusion}
 \clearpage
-\input{chapters/chapter06_ablation_study}
-\clearpage
-\input{chapters/chapter07_conclusion}
-\clearpage
-\phantomsection
-\addcontentsline{toc}{section}{Tài liệu tham khảo}
 \bibliographystyle{unsrtnat}
 \bibliography{references}
 \clearpage
-\appendix
-\titleformat{\section}{\Large\bfseries}{Phụ lục \thesection.}{0.6em}{}
-\input{appendix/reproducibility}
+\input{chapters/work_distribution}
 \end{document}

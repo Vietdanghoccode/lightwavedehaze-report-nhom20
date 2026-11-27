@@ -1,18 +1,17 @@
 \begin{table}[htbp]
 \centering\small
-\caption[Kết quả trên I-HAZE.]{Kết quả trên I-HAZE theo bản ghi dự án trong bài báo nguồn; QSS được tính lại từ PSNR và FPS.}
+\caption[Kết quả trên I-HAZE.]{Kết quả trên I-HAZE; QSS được tính từ PSNR và FPS.}
 \label{tab:i-haze}
-\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
-\toprule
-Phương pháp & PSNR (dB) & SSIM & FPS & QSS \\
-\midrule
-DCP & 11.500 & 0.5886 & 8.9836 & 0.00195 \\
-CAP & 15.120 & 0.7348 & 4.7128 & 0.00236 \\
-GridDehazeNet & 14.400 & 0.7230 & 19.8740 & 0.00842 \\
-MB-TaylorFormer V2 & 11.090 & 0.4775 & 4.4712 & 0.00088 \\
-UDPNet & 11.940 & 0.5247 & 4.2184 & 0.00101 \\
-WDMamba & 15.480 & 0.8078 & 32.4480 & 0.01762 \\
-LightWaveDehaze & \textbf{20.003} & \textbf{0.8137} & \textbf{42.5800} & \textbf{0.06553} \\
-\bottomrule
+\begin{tabularx}{\linewidth}{|Y|r|r|r|r|}
+\hline
+\textbf{Phương pháp} & \textbf{PSNR (dB)} & \textbf{SSIM} & \textbf{FPS} & \textbf{QSS} \\
+\hline
+DCP & 11.500 & 0.5886 & 8.9836 & 0.00195 \\\hline
+CAP & 15.120 & 0.7348 & 4.7128 & 0.00236 \\\hline
+GridDehazeNet & 14.400 & 0.7230 & 19.8740 & 0.00842 \\\hline
+MB-TaylorFormer V2 & 11.090 & 0.4775 & 4.4712 & 0.00088 \\\hline
+UDPNet & 11.940 & 0.5247 & 4.2184 & 0.00101 \\\hline
+WDMamba & 15.480 & 0.8078 & 32.4480 & 0.01762 \\\hline
+LightWaveDehaze & \textbf{20.003} & \textbf{0.8137} & \textbf{42.5800} & \textbf{0.06553} \\\hline
 \end{tabularx}
 \end{table}

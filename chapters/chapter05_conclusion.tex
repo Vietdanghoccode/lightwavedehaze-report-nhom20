@@ -1,0 +1,70 @@
+\section{Kết luận và đề xuất hướng phát triển}
+\label{ch:conclusion}
+Nghiên cứu phát triển và đánh giá LightWaveDehaze theo mục tiêu giảm chi phí suy luận của mạng khử sương hai giai đoạn. Các thực nghiệm trên bốn tập dữ liệu và tám nhóm ablation làm rõ hiệu quả của cấu hình tinh gọn, đóng góp của hai adapters và sự đánh đổi giữa chất lượng phục hồi với thông lượng.
+
+\subsection{Tổng kết công việc và mức độ hoàn thành}
+\paragraph*{Những công việc đã triển khai.}
+Từ khảo sát các nhóm phương pháp physical prior, CNN, Transformer, depth-guided và Wavelet--SSM, nghiên cứu lựa chọn WDMamba làm mô hình tham chiếu và phát triển LightWaveDehaze theo hướng tinh gọn nhánh DEN. Cấu hình gồm ba refinement groups với hai U-Blocks/group, FeatureAdapter trước FEM và DetailAdapter sau đầu ra RGB của DEN. Mô hình được huấn luyện thích nghi với hàm mất mát MSE kết hợp L1 và edge, sau đó đánh giá trên SOTS-ITS, SOTS-OTS, I-HAZE và O-HAZE.
+
+LightWaveDehaze được so sánh với sáu phương pháp: DCP, CAP, GridDehazeNet, MB-TaylorFormer V2, UDPNet và WDMamba. Tám nhóm ablation kiểm chứng giai đoạn xử lý, đầu vào, token mixer, độ sâu LFRN, độ sâu DEN, adapters, Fourier và loss. PSNR/SSIM đánh giá chất lượng, FPS và Parameters/GFLOPs đánh giá hiệu quả vận hành, còn QSS hỗ trợ lựa chọn điểm cân bằng chất lượng--tốc độ.
+
+\paragraph*{Đánh giá mức độ hoàn thành mục tiêu.}
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Mức độ hoàn thành các mục tiêu nghiên cứu qua kết quả thực nghiệm.}
+\label{tab:objectives}
+\begin{tabularx}{\linewidth}{|P{2.1cm}|Y|Y|P{2.3cm}|}
+\hline \textbf{Mục tiêu} & \textbf{Phương pháp giải quyết} & \textbf{Kết quả và minh chứng} & \textbf{Mức độ}\\\hline
+Khử sương ảnh đơn & LFRN, IWT, DEN và adapters & Bảng~\ref{tab:sots-its}--\ref{tab:o-haze}: có kết quả trên 4 tập & Đã đạt\\\hline
+Giảm tham số & DEN compact & 7.458 M, giảm 33.74\%; Bảng~\ref{tab:cost} & Đã đạt\\\hline
+Giảm tính toán & Giảm độ sâu, xử lý LL & 28.57 GFLOPs, giảm 26.44\%; Bảng~\ref{tab:cost} & Đã đạt\\\hline
+Tăng thông lượng & Cấu hình kiến trúc hiệu quả & FPS tăng 6.77--33.63\%; Bảng~\ref{tab:delta} & Đã đạt trên A100\\\hline
+Duy trì chất lượng & Hai adapters và loss tổng hợp & SSIM tăng cả 4 tập; PSNR giảm ở tập nhân tạo & Đạt một phần\\\hline
+Kiểm tra đóng góp & 8 nhóm ablation & Tăng 0.415 dB nhờ adapters; Bảng~\ref{tab:ab-adapters} & Đã đạt trong phạm vi thử\\\hline
+Tổng quát hóa thực tế & Thử I-HAZE/O-HAZE & Có kết quả tích cực, mỗi test chỉ 5 ảnh & Đạt một phần\\\hline
+Ổn định qua seed & Lặp nhiều lần độc lập & Chưa có phương sai hoặc khoảng tin cậy & Chưa kiểm chứng\\\hline
+Triển khai Edge Camera & Tối ưu backend và thiết bị đích & Chưa có số đo phần cứng Edge & Chưa triển khai\\\hline
+Video và downstream & Đánh giá thời gian, detection/tracking & Chưa có temporal metrics hoặc task metrics & Chưa kiểm chứng\\\hline
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:objectives} cho thấy mục tiêu giảm tham số, giảm GFLOPs và tăng thông lượng đã đạt trong thiết lập đánh giá trên A100. Mục tiêu duy trì chất lượng đạt một phần: SSIM tăng trên cả bốn tập nhưng PSNR giảm trên dữ liệu nhân tạo. Đánh giá trên Edge Camera, video và tác vụ downstream là các bước tiếp theo để hoàn thiện mục tiêu ứng dụng.
+
+\subsection{Các kết quả nổi bật}
+Các kết quả chính gồm:
+\begin{itemize}
+\item \textbf{Mô hình gọn hơn:} 7.458 triệu tham số, 28.57 GFLOPs; giảm 33.74\% tham số và 26.44\% phép toán so với 11.256 triệu tham số, 38.84 GFLOPs của WDMamba tham chiếu.
+\item \textbf{Tăng thông lượng:} FPS tăng lần lượt 25.50\%, 33.63\%, 31.23\% và 6.77\% trên SOTS-ITS, SOTS-OTS, I-HAZE và O-HAZE.
+\item \textbf{SSIM tăng trên cả bốn tập:} các mức tăng lần lượt là 0.0005, 0.0010, 0.0059 và 0.0035 so với WDMamba.
+\item \textbf{Đánh đổi PSNR phụ thuộc miền:} giảm 0.583 và 0.800 dB trên sương nhân tạo; tăng 4.523 và 0.610 dB trên hai tập test sương thực nhỏ.
+\item \textbf{Hiệu quả adapters:} tăng 0.415 dB trên SOTS-ITS so với mạng compact không adapters, từ 29.312 lên 29.727 dB, với thông lượng 34.628 FPS.
+\item \textbf{Lựa chọn độ sâu có căn cứ:} DEN hai U-Blocks/group có QSS cao hơn một và bốn block; LFRN 19 blocks có QSS tốt nhất trong ba độ sâu được đo.
+\end{itemize}
+
+Các kết quả xác nhận rằng tinh gọn DEN kết hợp hiệu chỉnh dư giúp giảm chi phí và tăng thông lượng trên GPU đánh giá. Hiệu quả trên sương thực cho thấy tiềm năng ứng dụng, trong khi suy giảm PSNR trên dữ liệu nhân tạo xác định yêu cầu cải thiện tiếp về chất lượng. Việc đưa mô hình lên camera cần thêm tối ưu backend và đo trực tiếp trên phần cứng đích.
+
+\subsection{Hạn chế của nghiên cứu}
+\paragraph*{Khoảng cách chất lượng trên sương nhân tạo.}
+Trên dữ liệu nhân tạo, LightWaveDehaze còn khoảng cách PSNR với UDPNet và MB-TaylorFormer V2. Khả năng phục hồi các vùng sương dày, bầu trời và kết cấu tinh cần được cải thiện. So sánh định tính có kiểm soát giữa các phương pháp là cần thiết để phân tích cụ thể lệch màu, halo và mất chi tiết.
+
+\paragraph*{Quy mô và độ biến thiên thực nghiệm.}
+Mỗi tập kiểm thử sương thực chỉ có năm ảnh, nên một vài cảnh có thể ảnh hưởng đáng kể tới kết quả trung bình. Thực nghiệm sử dụng một random seed và ablation tập trung trên SOTS-ITS. Cần mở rộng số cảnh, lặp nhiều seed và khảo sát thêm chiều rộng, độ sâu, vị trí adapter cùng hệ số loss để đánh giá độ ổn định của cấu hình.
+
+\paragraph*{Tái lập và độ công bằng so sánh.}
+Mô tả giao thức cần được hoàn thiện về peak learning rate, crop size, độ dài stage, phiên bản phần mềm, định danh split/checkpoint và quy trình timing. So sánh toàn hệ thống chịu ảnh hưởng của cả cấu hình kiến trúc và quá trình thích nghi, trong khi ablation adapters đánh giá trực tiếp phần bổ sung trên cùng mạng tinh gọn. Việc chuẩn hóa đầy đủ điều kiện huấn luyện và đo tốc độ sẽ giúp tăng khả năng tái lập và độ chặt chẽ của các đối chứng.
+
+\paragraph*{Giới hạn ứng dụng.}
+Thực nghiệm hiện giới hạn ở ảnh đơn trên GPU máy chủ. Bộ nhớ đỉnh, điện năng và độ trễ toàn pipeline trên Edge Camera chưa được đo. Khi mở rộng sang video, cần đánh giá độ nhất quán theo thời gian (Temporal Consistency), nhấp nháy (Flickering) và tác động tới Object Detection/Tracking bằng các chỉ số như mAP và IDF1.
+
+\subsection{Hướng phát triển}
+\begin{enumerate}
+\item \textbf{Mở rộng và chuẩn hóa thực nghiệm:} hoàn thiện cấu hình, split theo cảnh, checkpoint hash, scalar logs và timing record; lặp nhiều seed, đánh giá độ biến thiên và mở rộng cảnh sương thực. Chuẩn hóa giao thức đo FPS và cách tính QSS khi thay đổi thiết bị hoặc độ phân giải.
+\item \textbf{Nâng chất lượng mô hình compact:} nghiên cứu Knowledge Distillation từ mô hình chất lượng cao; khảo sát vị trí/độ rộng adapters và hệ số loss; bổ sung đối chứng RGB nửa độ phân giải để tách tác dụng biểu diễn LL khỏi giảm mẫu.
+\item \textbf{Giảm chi phí triển khai:} Model Pruning và Quantization cần đi kèm đánh giá PSNR/SSIM sau tối ưu. Thử nghiệm inference backend, xem xét ONNX hoặc TensorRT khi các toán tử wavelet, Fourier và selective scan được hỗ trợ hoặc có hiện thực tương đương đã kiểm tra.
+\item \textbf{Đưa lên Edge Camera:} chọn thiết bị và độ phân giải mục tiêu, đo latency, thông lượng, bộ nhớ và năng lượng của toàn pipeline. Tách rõ thời gian suy luận với giải mã, tiền/hậu xử lý và truyền dữ liệu để xác định điểm cần tối ưu.
+\item \textbf{Mở rộng video và downstream:} xây dựng đánh giá Real-time Video Dehazing, kiểm tra flicker và tính nhất quán giữa frame; đánh giá detection/tracking trên cùng chuỗi trước/sau khử sương để xác nhận lợi ích tác vụ.
+\end{enumerate}
+Lộ trình phát triển ưu tiên mở rộng và chuẩn hóa thực nghiệm, tiếp theo là nâng chất lượng mô hình tinh gọn, tối ưu phần cứng đích và đánh giá trên các tác vụ camera thực tế.
+
+\subsection*{Tổng kết}
+LightWaveDehaze kết hợp nền tảng phục hồi Wavelet--Mamba với DEN tinh gọn và hiệu chỉnh dư ở hai mức. Thực nghiệm cho thấy mô hình giảm 33.74\% tham số, giảm 26.44\% GFLOPs và tăng FPS 6.77--33.63\% so với WDMamba. Hai adapters cải thiện 0.415 dB trên cùng mạng tinh gọn. Kết quả xác nhận hiệu quả của hướng thiết kế về chi phí và thông lượng, đồng thời chỉ ra nhu cầu nâng PSNR trên sương nhân tạo và kiểm chứng trực tiếp trên Edge Camera.
