@@ -18,7 +18,7 @@ Gọi bốn giá trị trong một khối là $\left[\begin{smallmatrix}a&b\\c&d
 \end{align}
 Chẳng hạn, nếu bốn điểm ảnh sáng như nhau thì cả ba hệ số chi tiết đều bằng 0. Nếu hai điểm bên phải sáng hơn hai điểm bên trái, hệ số $LH$ sẽ khác 0. Mỗi khối tạo ra một giá trị cho mỗi dải, nên chiều cao và chiều rộng của mỗi dải đều bằng một nửa kích thước ban đầu. Khi giữ đủ bốn dải, phép biến đổi ngược (IWT) khôi phục được ảnh gốc.
 
-Dải $LL$ có liên quan gì đến sương? Trong thí nghiệm ở Hình~\ref{fig:ll-swap}, các tác giả WDMamba lấy một cặp ảnh có sương và ảnh sạch của cùng một cảnh, hoán đổi dải $LL$ rồi ghép lại với ba dải chi tiết của từng ảnh \citep{wdmamba}. Dù các dải chi tiết không đổi, màu sắc và độ rõ của màn sương trong ảnh tái tạo vẫn thay đổi theo dải $LL$. Quan sát này giải thích vì sao mô hình phục hồi $LL$ trước. Các đường biên bị sương làm mờ vẫn cần được tinh chỉnh sau khi ghép lại ảnh.
+Dải $LL$ có liên quan gì đến sương? Trong thí nghiệm ở Hình~\ref{fig:ll-swap}, lấy một cặp ảnh có sương và ảnh sạch của cùng một cảnh, hoán đổi dải $LL$ rồi ghép lại với ba dải chi tiết của từng ảnh \citep{wdmamba}. Dù các dải chi tiết không đổi, màu sắc và độ rõ của màn sương trong ảnh tái tạo vẫn thay đổi theo dải $LL$. Quan sát này giải thích vì sao mô hình phục hồi $LL$ trước.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=.88\linewidth]{figures/architecture/inherited_ll_swap.png}
@@ -32,9 +32,9 @@ Mô hình không gian trạng thái mô tả một chuỗi đầu vào thông qu
  h_k=\bar A_kh_{k-1}+\bar B_ku_k,\qquad o_k=C_kh_k+D u_k.
  \label{eq:ssm}
 \end{equation}
-Trong Mamba, một số hệ số cập nhật phụ thuộc vào đầu vào, cho phép mô hình chọn thông tin cần giữ từ các bước trước \citep{mamba}. Khi các vị trí trên ảnh được sắp thành chuỗi để quét, trạng thái mang thông tin từ những vùng đã đi qua đến vị trí hiện tại. Cơ chế này giúp liên hệ các vùng ở xa nhau mà không cần lập ma trận tương tác cho mọi cặp vị trí. Với kích thước trạng thái cố định, chi phí quét tăng tuyến tính theo độ dài chuỗi; tốc độ thực tế còn phụ thuộc vào cách hiện thực phép quét.
+Trong Mamba, một số hệ số cập nhật phụ thuộc vào đầu vào, cho phép mô hình chọn thông tin cần giữ từ các bước trước \citep{mamba}. Khi các vị trí trên ảnh được sắp thành chuỗi để quét, trạng thái mang thông tin từ những vùng đã đi qua đến vị trí hiện tại. Cơ chế này giúp liên hệ các vùng ở xa nhau mà không cần lập ma trận tương tác cho mọi cặp vị trí. Với kích thước trạng thái cố định, độ phức tạp tăng tuyến tính theo độ dài chuỗi thay vì bình phương như transformers truyền thống.
 
-\subsection{Học phần dư trong phục hồi ảnh}
+\subsection{Ước lượng chênh lệch trong phục hồi ảnh}
 Gọi $Q$ là một ước lượng của ảnh sạch $J$. Thay vì dự đoán lại toàn bộ ảnh, một nhánh hiệu chỉnh chỉ cần ước lượng phần chênh lệch $\Delta$ để tạo đầu ra $Y=Q+\Delta$. Chẳng hạn, nếu màu nền đã đúng nhưng đường biên còn mờ, phần hiệu chỉnh có thể tập trung vào các điểm ảnh quanh đường biên. Khi $\Delta=0$, đầu ra giữ nguyên $Q$.
 
 Nguyên lý này cũng áp dụng cho bản đồ đặc trưng: một nhánh học lượng điều chỉnh để cộng vào đặc trưng ban đầu. Điểm khác biệt là phần dư trên ảnh trực tiếp thay đổi giá trị RGB, còn phần dư trên đặc trưng tác động tới biểu diễn mà các lớp tiếp theo dùng để tái tạo ảnh.
@@ -43,4 +43,4 @@ Nguyên lý này cũng áp dụng cho bản đồ đặc trưng: một nhánh h�
 Trong cách tiếp cận của WDMamba \citep{wdmamba}, giai đoạn đầu phục hồi dải $LL$, sau đó dùng IWT ghép dải thấp đã phục hồi với ba dải chi tiết để tạo ảnh RGB thô $I_0$. Mạng xử lý dải thấp chỉ làm việc trên một phần tư số vị trí không gian; ảnh tái tạo vẫn có kích thước ban đầu. Giai đoạn sau tinh chỉnh trực tiếp trên $I_0$ để khôi phục những chi tiết chưa được xử lý tốt ở giai đoạn đầu.
 
 \subsection*{Tổng kết cơ sở lý thuyết}
-Haar Wavelet cho phép tách phần biến thiên chậm khỏi các dải chi tiết; Mamba tổng hợp ngữ cảnh để phục hồi dải thấp; học phần dư cho phép hiệu chỉnh một ước lượng đã có. Phần~\ref{ch:method} trình bày cách LightWaveDehaze kế thừa quy trình hai giai đoạn và thiết kế nhánh tinh chỉnh gọn nhẹ.
+Haar Wavelet cho phép tách phần biến thiên chậm khỏi các dải chi tiết; Mamba tổng hợp ngữ cảnh để phục hồi dải thấp; ước lượng chênh lệch cho phép hiệu chỉnh một ước lượng đã có. Phần~\ref{ch:method} trình bày cách LightWaveDehaze kế thừa quy trình hai giai đoạn và thiết kế nhánh tinh chỉnh gọn nhẹ.
