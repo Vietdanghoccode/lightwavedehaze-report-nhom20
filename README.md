@@ -45,13 +45,13 @@ Bản PDF sau điều chỉnh có **43 trang, 20 bảng, 10 hình và 13 tài li
 python3 -m venv .venv
 .venv/bin/pip install -r scripts/requirements.txt
 .venv/bin/python scripts/prepare_assets.py \
-  --slides '/home/viet/Downloads/LIGHTWAVEDEHAZE.pdf' \
-  --paper '/home/viet/Downloads/main.pdf'
+  -slides '/home/viet/Downloads/LIGHTWAVEDEHAZE.pdf' \
+  -paper '/home/viet/Downloads/main.pdf'
 ```
 
 Script trích ảnh nhúng nguyên vẹn, xuất 5 biểu đồ PDF, 4 bảng benchmark LaTeX và 2 CSV. Số đo PSNR/SSIM/FPS lấy từ bảng nguồn; QSS tính lại theo quy ước 8-bit. Script không huấn luyện hoặc tạo kết quả mô hình. Nguồn hình có trong `data/figure_sources.json`.
 
-Tệp bài báo hiện có tên `main.pdf`, có SHA-256 trùng với tệp `main (1).pdf` đã dùng ở lần biên soạn trước. Tham số `--paper` cho phép chỉ rõ tên tệp thực tế. Phần sinh bảng trong script xuất kiểu kẻ ô và giữ nguyên cách tính QSS.
+Tệp bài báo hiện có tên `main.pdf`, có SHA-256 trùng với tệp `main (1).pdf` đã dùng ở lần biên soạn trước. Tham số `-paper` cho phép chỉ rõ tên tệp thực tế. Phần sinh bảng trong script xuất kiểu kẻ ô và giữ nguyên cách tính QSS.
 
 ## Tính chính xác và phạm vi
 

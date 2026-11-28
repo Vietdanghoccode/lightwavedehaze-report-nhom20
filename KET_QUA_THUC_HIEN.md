@@ -59,7 +59,7 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error bao_cao_nhom20.tex
 ### Các số liệu nổi bật đã xác minh
 
 | Nội dung | Kết quả theo bài báo nguồn |
-|---|---:|
+|--|--:|
 | Parameters | 7.458 triệu |
 | GFLOPs ở 256 × 256 | 28.57 |
 | Giảm Parameters so với WDMamba | 33.74% |

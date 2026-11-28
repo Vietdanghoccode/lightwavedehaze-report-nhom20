@@ -53,14 +53,14 @@ Loss & MSE; +L1; +edge; +cả hai & 14 & \ref{tab:ab-loss}\\\hline
 Mọi hàng số liệu được lưu thêm trong \path{data/ablation.csv}; bốn bảng benchmark lưu ở \path{data/benchmark.csv}. Script \path{scripts/prepare_assets.py} giữ cặp PSNR/SSIM/FPS gốc trong cấu trúc dữ liệu và tính lại QSS bằng công thức duy nhất. Các CSV hỗ trợ kiểm tra phép tính, không thay thế log thực nghiệm. Danh sách checkpoint/config hash tương ứng từng hàng vẫn cần được bổ sung.
 
 \subsection{Nguồn của hình và biểu đồ}
-Hình~\ref{fig:bands} và Hình~\ref{fig:ll-swap} được trích từ ảnh nhúng ở slide 6--7; Hình~\ref{fig:lfrn} và Hình~\ref{fig:den} từ slide 10--11. Sơ đồ tổng quan ở Hình~\ref{fig:pipeline} được vẽ lại bằng TikZ theo phương trình trong bài báo để tách $Q$ và residual RGB. Các hình gốc pipeline ở slide 9 và backprop ở slide 12 cũng được trích và lưu trong thư mục kiến trúc để đối chiếu.
+Hình~\ref{fig:bands} và Hình~\ref{fig:ll-swap} được trích từ ảnh nhúng ở slide 6-7; Hình~\ref{fig:lfrn} và Hình~\ref{fig:den} từ slide 10-11. Sơ đồ tổng quan ở Hình~\ref{fig:pipeline} được vẽ lại bằng TikZ theo phương trình trong bài báo để tách $Q$ và residual RGB. Các hình gốc pipeline ở slide 9 và backprop ở slide 12 cũng được trích và lưu trong thư mục kiến trúc để đối chiếu.
 
-Các biểu đồ so sánh Parameters/GFLOPs, scatter PSNR--FPS, QSS và ablation được vẽ bằng Matplotlib từ bảng nguồn. Đường nối trong ablation không nội suy số đo mới. Thông tin tệp, trang nguồn và thao tác trích xuất được lưu trong \path{data/figure_sources.json}. Việc tái tạo biểu đồ không cần truy cập dữ liệu huấn luyện; việc tái tạo phép đo mô hình cần mã và dữ liệu riêng chưa có trong thư mục báo cáo.
+Các biểu đồ so sánh Parameters/GFLOPs, scatter PSNR-FPS, QSS và ablation được vẽ bằng Matplotlib từ bảng nguồn. Đường nối trong ablation không nội suy số đo mới. Thông tin tệp, trang nguồn và thao tác trích xuất được lưu trong \path{data/figure_sources.json}. Việc tái tạo biểu đồ không cần truy cập dữ liệu huấn luyện; việc tái tạo phép đo mô hình cần mã và dữ liệu riêng chưa có trong thư mục báo cáo.
 
 \clearpage
 \section{Biểu đồ quá trình huấn luyện}
 \label{app:curves}
-Ba hình sau được trích nguyên đường cong từ Hình 3, trang 10 bài báo, tương ứng slide 30--31; xanh là train, cam là validation. Bài báo đã phục hồi nhãn ``Epoch'' bị cắt ở ảnh MSE trong slide. MSE không phải toàn bộ loss. Đường nét đứt ``early stopping'' là chú thích nguồn, không xác nhận thời điểm dừng; cần scalar logs, ranh giới stage và checkpoint EMA để kiểm tra.
+Ba hình sau được trích nguyên đường cong từ Hình 3, trang 10 bài báo, tương ứng slide 30-31; xanh là train, cam là validation. Bài báo đã phục hồi nhãn ``Epoch'' bị cắt ở ảnh MSE trong slide. MSE không phải toàn bộ loss. Đường nét đứt ``early stopping'' là chú thích nguồn, không xác nhận thời điểm dừng; cần scalar logs, ranh giới stage và checkpoint EMA để kiểm tra.
 
 \begingroup
 \setlength{\intextsep}{8pt}
@@ -102,7 +102,7 @@ O-HAZE & 17.375 & 16.97 & 0.16325 & \texttt{9,729}\\\hline
 
 PSNR/SSIM của slide 29 khớp các hàng chính, nhưng FPS không khớp. Các giá trị QSS hiển thị cũng không cùng thang với phương trình~\eqref{eq:qss}. Chẳng hạn, dùng PSNR 29.727 và FPS 23.08 của slide 29 trong công thức 8-bit cho QSS xấp xỉ 0.33332, không phải chuỗi \texttt{17,370}. Điều này cho thấy không thể giải quyết bằng cách chỉ thay FPS mà giữ QSS cũ. Chưa có metadata đủ để xác định khác biệt đến từ precision, kích thước ảnh, pipeline hay cách tính; báo cáo không tự gán nguyên nhân.
 
-Quyết định biên soạn là sử dụng nhất quán Bảng 3--4 của bài báo, phù hợp slide 16--19 về PSNR/SSIM/FPS, và tính lại QSS. Các sai khác làm tròn nhỏ cũng được chuẩn hóa: QSS của DCP trên I-HAZE từ cặp 11.500 dB và 8.9836 FPS là 0.00195 khi làm tròn năm chữ số, trong khi slide 18 ghi 0.00197. QSS của MB-TaylorFormer V2 trên O-HAZE làm tròn là 0.00377, và của LightWaveDehaze là 0.16325; một số ô slide dùng giá trị khác ở chữ số cuối. Đây là lý do không nhập lại riêng cột QSS từ slide.
+Quyết định biên soạn là sử dụng nhất quán Bảng 3-4 của bài báo, phù hợp slide 16-19 về PSNR/SSIM/FPS, và tính lại QSS. Các sai khác làm tròn nhỏ cũng được chuẩn hóa: QSS của DCP trên I-HAZE từ cặp 11.500 dB và 8.9836 FPS là 0.00195 khi làm tròn năm chữ số, trong khi slide 18 ghi 0.00197. QSS của MB-TaylorFormer V2 trên O-HAZE làm tròn là 0.00377, và của LightWaveDehaze là 0.16325; một số ô slide dùng giá trị khác ở chữ số cuối. Đây là lý do không nhập lại riêng cột QSS từ slide.
 % TODO: Xác minh timing protocol và công thức/thang cường độ của QSS ở slide 29 với tác giả nguồn.
 
 \subsection{Ma trận truy xuất nội dung chính}
@@ -112,17 +112,17 @@ Quyết định biên soạn là sử dụng nhất quán Bảng 3--4 của bài
 \hline \textbf{Nội dung} & \textbf{Bài báo (tiếp)} & \textbf{Slide}\\\hline\endhead
 \endfoot
 \endlastfoot
-Bài toán và động lực & Mục 1, 3.1 & 2--5\\\hline
-Quan sát tần số, kế thừa & Mục 2, 3.2 & 6--8 (slide 8 chỉ là minh họa khái quát)\\\hline
-Pipeline và LFRN & Mục 3.2--3.3, Hình 1 & 9--10\\\hline
+Bài toán và động lực & Mục 1, 3.1 & 2-5\\\hline
+Quan sát tần số, kế thừa & Mục 2, 3.2 & 6-8 (slide 8 chỉ là minh họa khái quát)\\\hline
+Pipeline và LFRN & Mục 3.2-3.3, Hình 1 & 9-10\\\hline
 DEN và adapters & Mục 3.4 & 11; số liệu kiểm chứng ở 25\\\hline
-Loss, backprop & Mục 3.5, công thức 8--9 & 12\\\hline
-Split và phần cứng & Bảng 1--2, Mục 4.1--4.2 & 13, 32\\\hline
-Metrics, QSS & Mục 4.3, công thức 10 & 14--15\\\hline
-Benchmark và chi phí & Bảng 3--6, Mục 4.4--4.7 & 16--19\\\hline
-8 nhóm ablation & Bảng 7--14, Mục 5 & 20--27\\\hline
-Training diagnostics & Phụ lục A, Hình 3 & 30--31\\\hline
-Sai khác số liệu & Bảng 3--4 dùng làm chuẩn & 29 cần xác minh\\\hline
+Loss, backprop & Mục 3.5, công thức 8-9 & 12\\\hline
+Split và phần cứng & Bảng 1-2, Mục 4.1-4.2 & 13, 32\\\hline
+Metrics, QSS & Mục 4.3, công thức 10 & 14-15\\\hline
+Benchmark và chi phí & Bảng 3-6, Mục 4.4-4.7 & 16-19\\\hline
+8 nhóm ablation & Bảng 7-14, Mục 5 & 20-27\\\hline
+Training diagnostics & Phụ lục A, Hình 3 & 30-31\\\hline
+Sai khác số liệu & Bảng 3-4 dùng làm chuẩn & 29 cần xác minh\\\hline
 \end{longtable}
 
 Slide 8 ghi tiêu đề WDMamba nhưng hình minh họa có chữ ``DEN + Fourier/Adapter''. Vì bài báo xác định hai residual adapters là phần bổ sung, báo cáo phân loại kế thừa/thay đổi theo mô tả của bài báo và công trình WDMamba, không theo nhãn minh họa này.

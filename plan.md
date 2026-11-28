@@ -721,7 +721,7 @@ Hãy bắt đầu bằng việc kiểm tra thư mục hiện tại, đọc hai f
 **Đặc điểm của mẫu** (số trang dưới đây là vị trí trang trong tệp PDF, tính cả bìa):
 
 | Vị trí trong mẫu | Đặc điểm cần áp dụng |
-|---|---|
+|--|--|
 | Trang 1 | Bìa có khung đôi; tên đại học và trường in hoa, đậm; logo ở giữa; lần lượt là tên báo cáo, bộ môn, chủ đề, lớp, thành viên; địa điểm và năm ở cuối bìa. |
 | Trang 2–3 | Mục lục đến cấp ba, tiếp theo là “Danh sách bảng”, rồi “Danh mục hình ảnh”; không bắt buộc mỗi danh mục phải mở một trang riêng. |
 | Trang 4–28 | Năm phần: Giới thiệu; Cơ sở lý thuyết; Phương pháp; Kết quả và phân tích; Kết luận và đề xuất hướng phát triển. Các phần chính bắt đầu ở trang mới. |
@@ -750,7 +750,7 @@ Mục tiêu là áp dụng cấu trúc và hình thức của mẫu cho nghiên 
 Thông tin hành chính dùng khi triển khai:
 
 | Trường thông tin | Nội dung |
-|---|---|
+|--|--|
 | Đại học | ĐẠI HỌC QUỐC GIA HÀ NỘI |
 | Trường | TRƯỜNG ĐẠI HỌC CÔNG NGHỆ |
 | Nhóm / lớp | Nhóm 20 / INT3507 1 |
@@ -775,7 +775,7 @@ Thứ tự tổng thể dự kiến:
 Đánh số trang Ả Rập liên tục từ mục lục qua toàn bộ phần nội dung và phụ lục. Số trang mở đầu phần Giới thiệu được tính tự động theo độ dài phần đầu; không cố định thành trang 3 như mẫu.
 
 | Nội dung hiện tại | Vị trí mới | Cách chuyển |
-|---|---|---|
+|--|--|--|
 | Chương 1: Tổng quan và phát biểu bài toán | **1 Giới thiệu** | Giữ bối cảnh, bài toán, thách thức, mục tiêu, phạm vi và đóng góp; điều chỉnh tên phần, lời dẫn và kết luận. |
 | Chương 2: Các nghiên cứu liên quan | **2 Cơ sở lý thuyết** | Giữ khảo sát physical prior, CNN, Transformer, depth-guided và Wavelet–SSM; sắp xếp từ kiến thức nền đến so sánh hướng tiếp cận. |
 | Chương 3, mục 3.2–3.3: Haar, LL swap và WDMamba | **2 Cơ sở lý thuyết** | Tích hợp phân rã Haar, thí nghiệm kế thừa và mô hình tham chiếu vào phần nền tảng; gộp các đoạn giải thích trùng với chương 2. |

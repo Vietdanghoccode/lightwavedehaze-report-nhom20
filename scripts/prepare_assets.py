@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract unchanged source figures and redraw charts from recorded measurements.
 
-Usage: python scripts/prepare_assets.py [--slides PATH] [--paper PATH]
+Usage: python scripts/prepare_assets.py [-slides PATH] [-paper PATH]
 Dependencies: pymupdf, matplotlib. No training or simulated model outputs.
 """
 import argparse
@@ -24,7 +24,7 @@ RESULTS = {
     "I-HAZE": [(11.500,.5886,8.9836),(15.120,.7348,4.7128),(14.400,.7230,19.874),(11.090,.4775,4.4712),(11.940,.5247,4.2184),(15.480,.8078,32.448),(20.003,.8137,42.580)],
     "O-HAZE": [(14.300,.5722,6.4763),(16.780,.6511,3.9736),(17.320,.6630,15.273),(18.230,.7552,3.6894),(18.270,.7540,3.2984),(27.250,.9078,16.274),(27.860,.9113,17.375)],
 }
-# Main paper, Tables 7--14, including repeated default rows (23 configurations).
+# Main paper, Tables 7-14, including repeated default rows (23 configurations).
 ABLATIONS = {
     "stages": [("LFRN + IWT",26.124,.9499,51.240),("LFRN + DEN",29.312,.9664,36.020),("Full",29.727,.9691,34.628)],
     "input": [("Haar LL",29.727,.9691,34.628),("Direct RGB",29.880,.9698,12.850)],
@@ -136,7 +136,7 @@ def tables_and_data():
             maxima=[max(r[i] for r in rows) for i in range(3)]
             for method,(p,s,fps) in zip(METHODS,rows):
                 q=qss(p,fps)
-                writer.writerow([dataset,method,f"{p:.3f}",f"{s:.4f}",f"{fps:.4f}",f"{q:.9f}","main (1).pdf, Tables 3--4"])
+                writer.writerow([dataset,method,f"{p:.3f}",f"{s:.4f}",f"{fps:.4f}",f"{q:.9f}","main (1).pdf, Tables 3-4"])
                 values=[f"{p:.3f}",f"{s:.4f}",f"{fps:.4f}",f"{q:.5f}"]
                 for i,v in enumerate([p,s,fps]):
                     if v==maxima[i]: values[i]=r"\textbf{"+values[i]+"}"
@@ -156,8 +156,8 @@ def tables_and_data():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--slides",default="/home/viet/Downloads/LIGHTWAVEDEHAZE.pdf")
-    parser.add_argument("--paper",default="/home/viet/Downloads/main (1).pdf")
+    parser.add_argument("-slides",default="/home/viet/Downloads/LIGHTWAVEDEHAZE.pdf")
+    parser.add_argument("-paper",default="/home/viet/Downloads/main (1).pdf")
     args=parser.parse_args()
     for d in ["figures/architecture","figures/experiments","figures/training","tables/lightwave","data"]:
         (ROOT/d).mkdir(parents=True,exist_ok=True)
