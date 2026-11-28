@@ -3,14 +3,14 @@
 Từ bài toán khử sương đã phát biểu ở Phần~\ref{ch:introduction}, chương này giải thích ba nguyên lý dùng trong mô hình: tách ảnh thành các dải tần, tổng hợp thông tin giữa các vùng ảnh và học phần hiệu chỉnh. Các nguyên lý này dẫn tới cách phân chia quá trình phục hồi thành hai giai đoạn.
 
 \subsection{Biến đổi Haar Wavelet và các dải tần}
-Biến đổi wavelet rời rạc (DWT) với cơ sở Haar tách mỗi kênh ảnh thành một dải tần số thấp $LL$ và ba dải chi tiết $LH$, $HL$, $HH$. Mỗi dải có một phần tư số vị trí không gian của ảnh đầu vào. Nếu giữ nguyên cả bốn dải, biến đổi ngược (IWT) tái tạo được ảnh ban đầu.
+Phép biến đổi Haar Wavelet (DWT) chia mỗi kênh màu thành các khối $2\times2$. Với mỗi khối, dải tần số thấp $LL$ ghi lại mức sáng chung của bốn điểm ảnh, còn ba dải chi tiết $LH$, $HL$, $HH$ ghi lại sự chênh lệch giữa chúng. Vì vậy, trong Hình~\ref{fig:bands}, ta vẫn nhận ra bố cục của cảnh ở dải $LL$, còn đường biên và kết cấu nổi rõ hơn ở các dải chi tiết.
 
-Với bộ lọc một chiều $h_L=[1,1]/\sqrt{2}$ và $h_H=[-1,1]/\sqrt{2}$, lọc tách theo hai trục rồi lấy mẫu bước hai tạo bốn dải con. Gọi một khối $2\times2$ trên một kênh là $\left[\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right]$. Theo quy ước $LH$ áp lọc thấp theo hàng và cao theo cột, ta có
+Gọi bốn giá trị trong một khối là $\left[\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right]$. Hệ số $LL$ được tính từ tổng của bốn giá trị, còn ba hệ số chi tiết được tính từ hiệu giữa các nhóm điểm ảnh:
 \begin{align}
  LL&=(a+b+c+d)/2,& LH&=(-a+b-c+d)/2,\label{eq:haar1}\\
  HL&=(-a-b+c+d)/2,& HH&=(a-b-c+d)/2.\label{eq:haar2}
 \end{align}
-Tên LH/HL có thể đổi khi quy ước trục thay đổi; tính trực giao và khả năng tái tạo không đổi nếu DWT/IWT dùng cùng quy ước. Hệ số $1/2$ đến từ chuẩn hóa trực giao hai chiều, nên LL không đơn thuần là trung bình chia bốn. LL mô tả cấu trúc và màu biến thiên chậm; ba dải cao tần thể hiện các biến thiên định hướng và chi tiết.
+Chẳng hạn, nếu bốn điểm ảnh sáng như nhau thì cả ba hệ số chi tiết đều bằng 0. Nếu hai điểm bên phải sáng hơn hai điểm bên trái, hệ số $LH$ sẽ khác 0. Mỗi khối tạo ra một giá trị cho mỗi dải, nên chiều cao và chiều rộng của mỗi dải đều bằng một nửa kích thước ban đầu. Khi giữ đủ bốn dải, phép biến đổi ngược (IWT) khôi phục được ảnh gốc.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=.85\linewidth]{figures/architecture/wavelet_bands.png}
@@ -18,7 +18,7 @@ Tên LH/HL có thể đổi khi quy ước trục thay đổi; tính trực giao
 \label{fig:bands}
 \end{figure}
 
-Hình~\ref{fig:bands} minh họa những thành phần mà phép biến đổi tách ra. Để quan sát thành phần nào chịu ảnh hưởng rõ của sương, các tác giả WDMamba hoán đổi dải $LL$ giữa ảnh có sương và ảnh sạch của cùng một cảnh, giữ nguyên ba dải chi tiết rồi tái tạo ảnh \citep{wdmamba}. Trong Hình~\ref{fig:ll-swap}, sắc thái và mức sương biểu kiến thay đổi theo dải $LL$ được ghép vào. Điều này gợi ý nên ưu tiên phục hồi dải thấp, chứ không có nghĩa các dải cao đã sạch: sương cũng có thể làm suy yếu đường biên và kết cấu.
+Dải $LL$ có liên quan gì đến sương? Trong thí nghiệm ở Hình~\ref{fig:ll-swap}, các tác giả WDMamba lấy một cặp ảnh có sương và ảnh sạch của cùng một cảnh, hoán đổi dải $LL$ rồi ghép lại với ba dải chi tiết của từng ảnh \citep{wdmamba}. Dù các dải chi tiết không đổi, màu sắc và độ rõ của màn sương trong ảnh tái tạo vẫn thay đổi theo dải $LL$. Quan sát này giải thích vì sao mô hình phục hồi $LL$ trước. Các đường biên bị sương làm mờ vẫn cần được tinh chỉnh sau khi ghép lại ảnh.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=.88\linewidth]{figures/architecture/inherited_ll_swap.png}
