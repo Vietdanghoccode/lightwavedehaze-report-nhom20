@@ -3,7 +3,7 @@
 Từ bài toán khử sương đã phát biểu ở Phần~\ref{ch:introduction}, chương này giải thích ba nguyên lý dùng trong mô hình: tách ảnh thành các dải tần, tổng hợp thông tin giữa các vùng ảnh và học phần hiệu chỉnh. Các nguyên lý này dẫn tới cách phân chia quá trình phục hồi thành hai giai đoạn.
 
 \subsection{Biến đổi Haar Wavelet và các dải tần}
-Biến đổi wavelet rời rạc (DWT) với cơ sở Haar tách mỗi kênh ảnh thành một dải xấp xỉ $LL$ và ba dải chi tiết $LH$, $HL$, $HH$. Mỗi dải có một phần tư số vị trí không gian của ảnh đầu vào. Nếu giữ nguyên cả bốn dải, biến đổi ngược (IWT) tái tạo được ảnh ban đầu.
+Biến đổi wavelet rời rạc (DWT) với cơ sở Haar tách mỗi kênh ảnh thành một dải tần số thấp $LL$ và ba dải chi tiết $LH$, $HL$, $HH$. Mỗi dải có một phần tư số vị trí không gian của ảnh đầu vào. Nếu giữ nguyên cả bốn dải, biến đổi ngược (IWT) tái tạo được ảnh ban đầu.
 
 Với bộ lọc một chiều $h_L=[1,1]/\sqrt{2}$ và $h_H=[-1,1]/\sqrt{2}$, lọc tách theo hai trục rồi lấy mẫu bước hai tạo bốn dải con. Gọi một khối $2\times2$ trên một kênh là $\left[\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right]$. Theo quy ước $LH$ áp lọc thấp theo hàng và cao theo cột, ta có
 \begin{align}
