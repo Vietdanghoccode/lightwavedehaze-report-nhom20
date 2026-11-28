@@ -106,7 +106,7 @@ Trong đó, $F_{\alpha_g}$ là FeatureAdapter, FEM tăng cường đặc trưng 
 % TODO: Xác nhận độ sâu DEN checkpoint WDMamba và phép fusion chính xác từ cấu hình.
 
 \subsubsection{Feature Enhancement Module: Spatial và Fourier Branch}
-FEM kết hợp nhánh không gian với nhánh Fourier trên bản đồ đặc trưng. Nhánh không gian khai thác quan hệ lân cận, phù hợp đường biên và kết cấu. Nhánh tần số khai thác thông tin phân bố trên phổ để hỗ trợ tinh chỉnh. Ở mức ký hiệu có thể viết
+FEM kết hợp nhánh không gian với nhánh Fourier trên feature map. Nhánh không gian khai thác quan hệ lân cận, phù hợp đường biên và kết cấu. Nhánh tần số khai thác thông tin phân bố trên phổ để hỗ trợ tinh chỉnh. Ở mức ký hiệu có thể viết
 \begin{equation}
  S=\mathcal S(u),\qquad V=\mathcal F^{-1}\!\left(\mathcal G(\mathcal F(u))\right),\qquad
  \operatorname{FEM}(u)=\mathcal H(S,V),
