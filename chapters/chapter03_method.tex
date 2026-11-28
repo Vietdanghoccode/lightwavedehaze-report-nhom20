@@ -4,15 +4,13 @@ LightWaveDehaze kết hợp phục hồi tần số thấp dựa trên Wavelet-M
 
 \subsection{Động lực và định hướng thiết kế}
 \label{sec:motivation}
-Từ khảo sát, câu hỏi thiết kế không chỉ là chọn một backbone mạnh, mà còn là phân bổ năng lực tính toán vào đúng giai đoạn phục hồi.
+Sau khi tái tạo ảnh thô, làm thế nào để phục hồi chi tiết mà không làm chi phí suy luận tăng quá nhiều?
 
 \subsubsection{Sự đánh đổi giữa chất lượng và tốc độ}
-Trên SOTS-ITS, UDPNet đạt 37.540 dB nhưng chỉ 3.070 FPS; WDMamba đạt 30.310 dB ở 27.5926 FPS; GridDehazeNet đạt 32.210 dB ở 18.375 FPS. Các kết quả cho thấy tối đa PSNR có thể đi kèm chi phí suy luận lớn. Ngược lại, giảm xử lý quá mạnh có thể tăng thông lượng nhưng làm mất chi tiết quan trọng. Vì vậy, thiết kế được đánh giá đồng thời theo chất lượng phục hồi và tốc độ xử lý.
-
-Parameters và GFLOPs bổ sung góc nhìn cấu trúc: GridDehazeNet có ít tham số hơn WDMamba nhưng GFLOPs lớn hơn. Độ trễ còn chịu ảnh hưởng của toán tử, lưu lượng bộ nhớ và kích thước ảnh. Nghiên cứu sử dụng PSNR/SSIM để đánh giá chất lượng, FPS để đo thông lượng, Parameters/GFLOPs để đánh giá chi phí và QSS để phân tích sự đánh đổi trong từng thiết lập thực nghiệm.
+Tinh chỉnh trên ảnh đầy đủ có thể phục hồi những đường biên còn mờ, nhưng mỗi lớp bổ sung đều phải xử lý đặc trưng ở độ phân giải này. Vì vậy, chất lượng phục hồi cần được xem xét cùng với thông lượng, thay vì lựa chọn mô hình chỉ theo PSNR. Kết quả so sánh được trình bày ở Hình~\ref{fig:tradeoff}.
 
 \subsubsection{Hạn chế và khoảng trống nghiên cứu}
-WDMamba tham chiếu có 11.256 triệu tham số và 38.840 GFLOPs. Cấu trúc hai giai đoạn cho phép tinh gọn DEN trong khi giữ nhánh phục hồi tổng thể. Tuy nhiên, giảm độ sâu có thể hạn chế năng lực hiệu chỉnh kết cấu và màu sau IWT. Thí nghiệm với DEN một U-Block/group đạt 28.376 dB, thấp hơn cấu hình hai block 1.351 dB, cho thấy cần lựa chọn mức tinh gọn dựa trên kết quả thực nghiệm.
+Cấu trúc hai giai đoạn cho phép giữ nhánh phục hồi dải thấp và chỉ điều chỉnh độ sâu của DEN. Nếu tinh gọn quá mức, mạng có thể không đủ khả năng sửa sai lệch về màu và kết cấu sau IWT. Bảng~\ref{tab:ab-den} đối chiếu các cấu hình độ sâu trên cùng kiến trúc.
 
 DEN được chọn làm đối tượng tinh gọn vì đảm nhiệm xử lý chi tiết trên ảnh tái tạo đầy đủ và có cấu trúc mô-đun thuận lợi cho thay đổi độ sâu. Hiệu quả của lựa chọn này được đánh giá bằng Parameters/GFLOPs toàn mô hình, FPS và ablation số U-Blocks trong mỗi group. Phân tích tập trung vào mức tiết giảm toàn hệ thống, thay vì quy mọi chi phí suy luận cho riêng DEN.
 
@@ -104,7 +102,7 @@ Nếu $z_0=\operatorname{Conv}_{3\times3}(I_0)$ là đặc trưng đầu, luồn
  z_g&=z_{g-1}+\operatorname{Conv}_g\bigl(\operatorname{FEM}_g(u_g)\bigr),\quad g=1,2,3,\label{eq:group2}\\
  Q&=\operatorname{RGBRecon}\bigl(\operatorname{CAFuse}(z_1,z_2,z_3)\bigr).\label{eq:fusion}
 \end{align}
-Trong đó, $F_{\alpha_g}$ là FeatureAdapter, FEM tăng cường đặc trưng và CAFuse hợp nhất đầu ra các group trước phép chiếu RGB. Cấu hình hai U-Blocks/group được lựa chọn vì đạt QSS cao nhất trong ba độ sâu khảo sát. Các biến thể một, hai và bốn block là đối chứng độ sâu của LightWaveDehaze; WDMamba được đánh giá riêng như mô hình tham chiếu.
+Trong đó, $F_{\alpha_g}$ là FeatureAdapter, FEM tăng cường đặc trưng và CAFuse hợp nhất đầu ra các group trước phép chiếu RGB. Mỗi nhóm sử dụng hai U-Block; Bảng~\ref{tab:ab-den} trình bày đối chứng với cấu hình một và bốn U-Block mỗi nhóm.
 % TODO: Xác nhận độ sâu DEN checkpoint WDMamba và phép fusion chính xác từ cấu hình.
 
 \subsubsection{Feature Enhancement Module: Spatial và Fourier Branch}

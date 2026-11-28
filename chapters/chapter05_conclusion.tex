@@ -4,7 +4,7 @@ Nghiên cứu phát triển và đánh giá LightWaveDehaze theo mục tiêu gi�
 
 \subsection{Tổng kết công việc và mức độ hoàn thành}
 \paragraph*{Những công việc đã triển khai.}
-Từ khảo sát các nhóm phương pháp physical prior, CNN, Transformer, depth-guided và Wavelet-SSM, nghiên cứu lựa chọn WDMamba làm mô hình tham chiếu và phát triển LightWaveDehaze theo hướng tinh gọn nhánh DEN. Cấu hình gồm ba refinement groups với hai U-Blocks/group, FeatureAdapter trước FEM và DetailAdapter sau đầu ra RGB của DEN. Mô hình được huấn luyện thích nghi với hàm loss MSE kết hợp L1 và edge, sau đó đánh giá trên SOTS-ITS, SOTS-OTS, I-HAZE và O-HAZE.
+Nhóm phát triển LightWaveDehaze bằng cách giữ nhánh phục hồi dải thấp và tinh gọn nhánh tăng cường chi tiết DEN. Cấu hình gồm ba refinement groups với hai U-Blocks/group, FeatureAdapter trước FEM và DetailAdapter sau đầu ra RGB của DEN. Mô hình được huấn luyện thích nghi với hàm loss MSE kết hợp L1 và edge, sau đó đánh giá trên SOTS-ITS, SOTS-OTS, I-HAZE và O-HAZE.
 
 LightWaveDehaze được so sánh với sáu phương pháp: DCP, CAP, GridDehazeNet, MB-TaylorFormer V2, UDPNet và WDMamba. Tám nhóm ablation kiểm chứng giai đoạn xử lý, đầu vào, token mixer, độ sâu LFRN, độ sâu DEN, adapters, Fourier và loss. PSNR/SSIM đánh giá chất lượng, FPS và Parameters/GFLOPs đánh giá hiệu quả vận hành, còn QSS hỗ trợ lựa chọn điểm cân bằng chất lượng-tốc độ.
 

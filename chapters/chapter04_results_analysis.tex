@@ -32,6 +32,24 @@ Thiết lập ngoài trời sử dụng OTS để huấn luyện và SOTS-OTS đ
 \paragraph*{I-HAZE và O-HAZE.}
 I-HAZE gồm cặp ảnh trong nhà có sương thực và không sương; O-HAZE cung cấp cặp ngoài trời \citep{ihaze,ohaze}. Thực nghiệm sử dụng lần lượt 25 và 35 ảnh/cặp ảnh huấn luyện, cùng năm ảnh validation và năm ảnh kiểm thử cho mỗi tập. Hai bộ dữ liệu đánh giá khả năng phục hồi trên sương thực. Do quy mô kiểm thử nhỏ, kết quả được xem là đánh giá ban đầu và cần được mở rộng trên nhiều cảnh hơn.
 
+\subsubsection{Các phương pháp đối chứng}
+Bảng~\ref{tab:related-summary} giới thiệu sáu phương pháp dùng để so sánh. WDMamba là mô hình tham chiếu trực tiếp để đánh giá việc tinh gọn; năm phương pháp còn lại đặt kết quả vào bối cảnh các cách khử sương khác.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Nguyên lý và vai trò của các phương pháp đối chứng.}
+\label{tab:related-summary}
+\begin{tabularx}{\linewidth}{|P{3.35cm}|Y|Y|}
+\hline \textbf{Phương pháp} & \textbf{Nguyên lý chính} & \textbf{Vai trò trong so sánh}\\\hline
+DCP \citep{dcp} & Ước lượng độ truyền qua từ kênh tối cục bộ. & Đại diện cho cách khử sương dựa trên thống kê cường độ ảnh.\\\hline
+CAP \citep{cap} & Ước lượng độ sâu từ độ sáng và độ bão hòa. & Đối chiếu với tiên nghiệm suy giảm màu, khác với kênh tối.\\\hline
+GridDehazeNet \citep{grid} & Trao đổi đặc trưng giữa các nhánh tích chập đa tỉ lệ. & Đại diện cho mạng tích chập phục hồi ảnh.\\\hline
+MB-TaylorFormer V2 \citep{mbtaylor} & Xấp xỉ cơ chế chú ý bằng khai triển Taylor trên kiến trúc đa nhánh. & Đại diện cho hướng Transformer có chú ý tuyến tính.\\\hline
+UDPNet \citep{udpnet,depthanything} & Dùng đặc trưng độ sâu từ Depth Anything V2 để hướng dẫn khử sương. & Đối chiếu với mô hình cần thêm mạng ước lượng độ sâu.\\\hline
+WDMamba \citep{wdmamba} & Phục hồi dải thấp rồi tinh chỉnh ảnh RGB tái tạo. & Mốc so sánh trực tiếp về chất lượng và chi phí suy luận.\\\hline
+\end{tabularx}
+\end{table}
+
 \subsubsection{Cấu hình huấn luyện}
 \label{sec:training-settings}
 LightWaveDehaze được khởi tạo từ trọng số tham chiếu và huấn luyện thích nghi bằng AdamW với hàm loss ở phương trình~\eqref{eq:loss}. Bảng~\ref{tab:training} trình bày cấu hình tối ưu hóa, tăng cường dữ liệu và lựa chọn checkpoint.
