@@ -1,6 +1,6 @@
 \section{Phương pháp}
 \label{ch:method}
-LightWaveDehaze kết hợp phục hồi tần số thấp dựa trên Wavelet--Mamba với mạng tăng cường chi tiết tinh gọn và hai mô-đun hiệu chỉnh dư. Thiết kế tập trung giảm chi phí nhánh tinh chỉnh, đồng thời bù suy giảm chất lượng ở cả mức đặc trưng và mức ảnh RGB. Các lựa chọn kiến trúc được kiểm chứng qua thí nghiệm so sánh và loại bỏ thành phần ở Phần~\ref{ch:experiments}.
+LightWaveDehaze kết hợp phục hồi tần số thấp dựa trên Wavelet-Mamba với mạng tăng cường chi tiết tinh gọn và hai residual adapters. Thiết kế tập trung giảm chi phí nhánh tinh chỉnh, đồng thời bù suy giảm chất lượng ở cả mức đặc trưng và mức ảnh RGB. Các lựa chọn kiến trúc được kiểm chứng qua thí nghiệm so sánh và ablation study ở Phần~\ref{ch:experiments}.
 
 \subsection{Động lực và định hướng thiết kế}
 \label{sec:motivation}
@@ -16,10 +16,10 @@ WDMamba tham chiếu có 11.256 triệu tham số và 38.840 GFLOPs. Cấu trúc
 
 DEN được chọn làm đối tượng tinh gọn vì đảm nhiệm xử lý chi tiết trên ảnh tái tạo đầy đủ và có cấu trúc mô-đun thuận lợi cho thay đổi độ sâu. Hiệu quả của lựa chọn này được đánh giá bằng Parameters/GFLOPs toàn mô hình, FPS và ablation số U-Blocks trong mỗi group. Phân tích tập trung vào mức tiết giảm toàn hệ thống, thay vì quy mọi chi phí suy luận cho riêng DEN.
 
-Hai câu hỏi thực nghiệm chính là: (i) độ sâu nào của nhánh tinh chỉnh tạo được sự cân bằng chất lượng--tốc độ tốt; (ii) các hiệu chỉnh dư (residual correction) nhỏ có bù được suy giảm chất lượng của mạng tinh gọn hay không. Từ đó, nghiên cứu giữ nền tảng Wavelet--Mamba và tập trung vào cấu hình DEN cùng vị trí hiệu chỉnh.
+Hai câu hỏi thực nghiệm chính là: (i) độ sâu nào của nhánh tinh chỉnh tạo được sự cân bằng chất lượng-tốc độ tốt; (ii) các residual corrections nhỏ có bù được suy giảm chất lượng của mạng tinh gọn hay không. Từ đó, nghiên cứu giữ nền tảng Wavelet-Mamba và tập trung vào cấu hình DEN cùng vị trí hiệu chỉnh.
 
 \subsubsection{Định hướng cải tiến}
-LightWaveDehaze giữ nhánh Wavelet--Mamba để duy trì khả năng phục hồi ngữ cảnh trên LL, đồng thời thực hiện bốn điều chỉnh: giảm độ sâu DEN xuống ba groups với hai U-Blocks/group; chèn FeatureAdapter trước FEM trong mỗi group; đặt DetailAdapter ở đầu ra RGB; và dùng MSE kết hợp L1/edge khi thích nghi mô hình.
+LightWaveDehaze giữ nhánh Wavelet-Mamba để duy trì khả năng phục hồi ngữ cảnh trên LL, đồng thời thực hiện bốn điều chỉnh: giảm độ sâu DEN xuống ba groups với hai U-Blocks/group; chèn FeatureAdapter trước FEM trong mỗi group; đặt DetailAdapter ở đầu ra RGB; và dùng MSE kết hợp L1/edge khi thích nghi mô hình.
 
 Residual adapters học phần hiệu chỉnh bổ sung cho đường xử lý chính. Zero-initialization lớp cuối giúp việc chèn adapter không làm thay đổi đầu ra của mạng tinh gọn tại thời điểm khởi tạo. Hiệu quả của cơ chế này được kiểm tra qua bốn cấu hình: không adapter, chỉ FeatureAdapter, chỉ DetailAdapter và kết hợp cả hai. Các thí nghiệm về LL, token mixer, độ sâu, Fourier và loss tiếp tục kiểm chứng từng lựa chọn thiết kế.
 
@@ -32,7 +32,7 @@ Gọi $\widetilde I=P(I)$ là ảnh sau padding để phù hợp các mức gi�
  Q&=\operatorname{DEN}_{\phi,\alpha}(I_0),\label{eq:den}\\
  Y&=C_{H,W}\left[Q+D_\gamma(Q)\right].\label{eq:output}
 \end{align}
-$R_\theta$ dự đoán residual thấp tần; $\phi$ là tham số DEN compact, $\alpha$ là tham số các FeatureAdapters; $D_\gamma$ là DetailAdapter. Các phương trình~\eqref{eq:dwt}--\eqref{eq:iwt} biểu diễn phần kế thừa. Các thay đổi chính nằm ở độ sâu DEN và adapters trong các phương trình~\eqref{eq:den}--\eqref{eq:output}.
+$R_\theta$ dự đoán residual thấp tần; $\phi$ là tham số DEN compact, $\alpha$ là tham số các FeatureAdapters; $D_\gamma$ là DetailAdapter. Các phương trình~\eqref{eq:dwt}-\eqref{eq:iwt} biểu diễn phần kế thừa. Các thay đổi chính nằm ở độ sâu DEN và adapters trong các phương trình~\eqref{eq:den}-\eqref{eq:output}.
 
 \begin{figure}[htbp]
 \centering
@@ -40,7 +40,7 @@ $R_\theta$ dự đoán residual thấp tần; $\phi$ là tham số DEN compact, 
 \begin{tikzpicture}[>=Latex,box/.style={draw,rounded corners,align=center,minimum height=13mm,text width=24mm,font=\small},arr/.style={->,thick}]
 \node[box] (input) at (0,0) {Ảnh có sương\\$\widetilde I$};
 \node[box,fill=inherited] (dwt) at (3.4,0) {Haar\\DWT};
-\node[box,fill=inherited] (lfrn) at (6.8,0) {LFRN\\Wavelet--Mamba};
+\node[box,fill=inherited] (lfrn) at (6.8,0) {LFRN\\Wavelet-Mamba};
 \node[box,fill=inherited] (iwt) at (10.2,0) {Haar\\IWT};
 \node[box,fill=modified,text width=30mm] (den) at (10.2,-2.5) {Compact DEN\\+ FeatureAdapters};
 \node[box,fill=added] (detail) at (6.5,-2.5) {DetailAdapter\\$D_\gamma(Q)$};
@@ -68,20 +68,20 @@ Hình~\ref{fig:pipeline} mô tả luồng xử lý từ ảnh có sương tới 
 \subsubsection{Phân rã Haar và xử lý LL}
 Với ảnh RGB đã padding kích thước $3\times\widetilde H\times\widetilde W$, mỗi dải con có kích thước $3\times\widetilde H/2\times\widetilde W/2$. Nhánh học toàn cục chỉ nhận LL, nên số vị trí đầu tiên bằng $\widetilde H\widetilde W/4$. DWT không nén mất mát khi giữ đủ dải; IWT tái tạo RGB từ LL đã thay đổi và ba dải cao ban đầu. Do các dải cao chưa được làm sạch trực tiếp, $I_0$ vẫn cần tinh chỉnh.
 
-\subsubsection{Encoder--Decoder, LFSSBlock và residual learning}
+\subsubsection{Encoder-Decoder, LFSSBlock và residual learning}
 Ảnh LL được chiếu sang không gian đặc trưng, đi qua các mức encoder với Haar-based downsampling (HWD), bộ xử lý Mamba và các skip connections. Decoder tăng mẫu, kết hợp thông tin từ encoder tại độ phân giải tương ứng, rồi chiếu về ba kênh. Đường residual ở phương trình~\eqref{eq:lfrn} giúp mạng học phần thay đổi thay vì phải tái tạo toàn bộ cấu trúc LL từ đầu.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=.82\linewidth]{figures/architecture/source_lfrn.png}
-\caption[Kiến trúc LFRN: encoder--decoder, HWD và Mamba.]{Sơ đồ LFRN minh họa đường encoder--decoder, HWD, Mamba và skip connections. Mỗi cụm được biểu diễn bằng một khối; số LFSSBlocks thực tế được xác định bởi cấu hình stage trong văn bản.}
+\caption[Kiến trúc LFRN: encoder-decoder, HWD và Mamba.]{Sơ đồ LFRN minh họa đường encoder-decoder, HWD, Mamba và skip connections. Mỗi cụm được biểu diễn bằng một khối; số LFSSBlocks thực tế được xác định bởi cấu hình stage trong văn bản.}
 \label{fig:lfrn}
 \end{figure}
 
-Trong LFSSBlock, Mamba mô hình hóa phụ thuộc xa qua trạng thái chọn lọc, thay vì tạo ma trận attention toàn cục giữa mọi cặp vị trí. Với kích thước nội bộ cố định, cơ chế này có độ phức tạp tuyến tính theo số vị trí không gian. Tích chập, projection, đường quét và truy cập bộ nhớ cùng quyết định hiệu quả vận hành. Thí nghiệm Mamba--MHSA đánh giá trực tiếp sự đánh đổi giữa chất lượng và thông lượng của hai bộ trộn token.
+Trong LFSSBlock, Mamba mô hình hóa phụ thuộc xa qua trạng thái chọn lọc, thay vì tạo ma trận attention toàn cục giữa mọi cặp vị trí. Với kích thước nội bộ cố định, cơ chế này có độ phức tạp tuyến tính theo số vị trí không gian. Tích chập, projection, đường quét và truy cập bộ nhớ cùng quyết định hiệu quả vận hành. Thí nghiệm Mamba-MHSA đánh giá trực tiếp sự đánh đổi giữa chất lượng và thông lượng của hai token mixers.
 % TODO: Bổ sung đặc tả LFSSBlock, state dimension, scan directions và activation từ mã nguồn.
 
 \subsubsection{Cấu hình độ sâu và tái tạo}
-Cấu hình $[a,b,c,d]$ được lặp trong encoder--decoder với tổng số LFSSBlocks
+Cấu hình $[a,b,c,d]$ được lặp trong encoder-decoder với tổng số LFSSBlocks
 \begin{equation}
  N_{\mathrm{LFSS}}=3a+2b+2c+2d.
  \label{eq:blockcount}
@@ -150,9 +150,9 @@ DetailAdapter chỉ dự đoán phần dư $D_\gamma(Q)$. Phần dư này đư�
 
 Hai adapters tác động ở các vị trí bổ sung cho nhau: FeatureAdapter điều chỉnh thông tin trước FEM và fusion, còn DetailAdapter sửa sai sau phép chiếu RGB. Mục~\ref{sec:adapter-ablation} so sánh trực tiếp bốn cấu hình có/không từng mô-đun để đánh giá hiệu quả kết hợp.
 
-\subsection{Hàm mất mát và chiến lược huấn luyện}
+\subsection{Hàm loss và chiến lược huấn luyện}
 \label{sec:loss}
-Với $N$ phần tử điểm ảnh--kênh trong ảnh dự đoán $Y$ và ảnh sạch $J$, các thành phần giám sát là
+Với $N$ phần tử điểm ảnh-kênh trong ảnh dự đoán $Y$ và ảnh sạch $J$, các thành phần giám sát là
 \begin{align}
  \mathcal L_{\mathrm{MSE}}&=\frac1N\sum_{i=1}^N(Y_i-J_i)^2,\label{eq:mse}\\
  \mathcal L_1&=\frac1N\sum_{i=1}^N|Y_i-J_i|,\label{eq:l1}\\
@@ -181,12 +181,12 @@ DEN & Tăng cường chi tiết sau IWT & 3 groups, 2 U-Blocks/group & Tinh gọ
 FEM, Fourier, channel attention & Xử lý không gian/tần số, hợp nhất & Giữ trong nhánh compact & Kế thừa, đánh giá ablation\\\hline
 FeatureAdapter & Không thuộc phần bổ sung của baseline được so sánh & $16\to32\to16$, DWConv $5\times5$ & Bổ sung ở đặc trưng\\\hline
 DetailAdapter & Không thuộc phần bổ sung của baseline được so sánh & Residual RGB sau DEN, cộng một lần & Bổ sung ở ảnh\\\hline
-Huấn luyện & Có regularization tương phản tự dẫn hướng trong công trình gốc & MSE $+0.02$L1 $+0.01$Edge khi thích nghi & Điều chỉnh mục tiêu học\\\hline
+Huấn luyện & Có self-guided contrastive regularization trong công trình gốc & MSE $+0.02$L1 $+0.01$Edge khi thích nghi & Điều chỉnh mục tiêu học\\\hline
 Thực nghiệm & Mô hình đối chứng tham chiếu & 4 tập dữ liệu, 8 nhóm ablation & Đóng góp thực nghiệm\\\hline
 \end{tabularx}
 \end{table}
 
-Bảng~\ref{tab:method-changes} xác định các cải tiến cần kiểm chứng. So sánh với WDMamba đánh giá hiệu quả toàn hệ thống; thí nghiệm có/không adapters đo tác dụng của hiệu chỉnh dư trên cùng mạng tinh gọn; ablation độ sâu DEN đánh giá quan hệ giữa mức tinh chỉnh, chất lượng và chi phí tính toán.
+Bảng~\ref{tab:method-changes} xác định các cải tiến cần kiểm chứng. So sánh với WDMamba đánh giá hiệu quả toàn hệ thống; thí nghiệm có/không adapters đo tác dụng của residual correction trên cùng mạng tinh gọn; ablation độ sâu DEN đánh giá quan hệ giữa mức tinh chỉnh, chất lượng và chi phí tính toán.
 
 \subsection*{Tổng kết phương pháp}
-LightWaveDehaze phân bổ xử lý toàn cục vào LL, tái tạo đầy đủ qua IWT và tinh chỉnh bằng DEN rút gọn cùng hai adapters. Hàm mất mát kết hợp giám sát điểm ảnh và biên trên đầu ra RGB cuối. Hiệu quả của từng lựa chọn được đánh giá bằng so sánh định lượng và ablation ở Phần~\ref{ch:experiments}.
+LightWaveDehaze phân bổ xử lý toàn cục vào LL, tái tạo đầy đủ qua IWT và tinh chỉnh bằng DEN rút gọn cùng hai adapters. Hàm loss kết hợp giám sát điểm ảnh và biên trên đầu ra RGB cuối. Hiệu quả của từng lựa chọn được đánh giá bằng so sánh định lượng và ablation ở Phần~\ref{ch:experiments}.

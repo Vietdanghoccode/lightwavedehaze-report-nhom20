@@ -1,6 +1,6 @@
 \section{Giới thiệu}
 \label{ch:introduction}
-Nghiên cứu tập trung vào bài toán khử sương ảnh đơn với yêu cầu đồng thời về chất lượng phục hồi và hiệu quả suy luận. LightWaveDehaze được phát triển trên nền tảng Wavelet--Mamba, với các cải tiến ở nhánh tăng cường chi tiết và cơ chế hiệu chỉnh dư nhằm hướng tới ứng dụng trên hệ thống camera.
+Nghiên cứu tập trung vào bài toán khử sương ảnh đơn với yêu cầu đồng thời về chất lượng phục hồi và hiệu quả suy luận. LightWaveDehaze được phát triển trên nền tảng Wavelet-Mamba, với các cải tiến ở nhánh tăng cường chi tiết và cơ chế residual correction nhằm hướng tới ứng dụng trên hệ thống camera.
 
 \subsection{Bối cảnh và đặt vấn đề}
 Sương mù làm ánh sáng từ vật thể bị suy giảm trên đường truyền đến cảm biến, đồng thời bổ sung ánh sáng tán xạ từ môi trường. Ảnh quan sát vì vậy giảm độ tương phản, lệch màu và mất khả năng phân biệt các chi tiết ở xa. Những đường biên quan trọng như mép phương tiện, biển báo hoặc người đi bộ có thể trở nên mờ nhạt. Sự suy giảm không đồng đều theo chiều sâu cảnh khiến một phép tăng tương phản toàn cục khó phục hồi đồng thời cả vùng gần và vùng xa.
@@ -10,7 +10,7 @@ Trong camera giám sát và giao thông thông minh, ảnh kém chất lượng 
 Đối với Edge Camera, một phần hoặc toàn bộ xử lý được đặt gần cảm biến, trên thiết bị có ngân sách bộ nhớ, năng lượng và tính toán giới hạn. Mô hình phục hồi có chất lượng cao nhưng độ trễ lớn có thể làm giảm thông lượng của toàn bộ chuỗi xử lý. Do đó, đề tài xem chất lượng và hiệu quả suy luận là hai yêu cầu đồng thời, thay vì chỉ tối đa hóa một chỉ số phục hồi.
 
 \subsection{Phát biểu bài toán Single-Image Dehazing}
-Cho ảnh có sương $I\in\R^{3\times H\times W}$, mục tiêu là ước lượng ảnh sạch $J$ cùng kích thước. Với học có giám sát, mô hình $f_\theta$ nhận $I$ và dự đoán $Y=f_\theta(I)$, trong đó $\theta$ là tập tham số học được từ các cặp ảnh có sương--ảnh sạch.
+Cho ảnh có sương $I\in\R^{3\times H\times W}$, mục tiêu là ước lượng ảnh sạch $J$ cùng kích thước. Với học có giám sát, mô hình $f_\theta$ nhận $I$ và dự đoán $Y=f_\theta(I)$, trong đó $\theta$ là tập tham số học được từ các cặp ảnh có sương-ảnh sạch.
 
 Mô hình tán xạ khí quyển (Atmospheric Scattering Model) thường dùng để diễn giải quá trình tạo ảnh là
 \begin{equation}
@@ -31,7 +31,7 @@ Nếu biết $t$ và $A$, có thể viết $J(x)=[I(x)-A]/t(x)+A$. Nhưng khi $t
 \end{itemize}
 
 \subsection{Mục tiêu nghiên cứu}
-Mục tiêu tổng quát là phát triển một biến thể khử sương hiệu quả của WDMamba, duy trì cấu trúc phục hồi hai giai đoạn nhưng giảm chi phí mạng tăng cường chi tiết. Các mục tiêu cụ thể gồm: giảm số tham số và GFLOPs so với mô hình tham chiếu; tăng FPS trong thiết lập đánh giá; hạn chế suy giảm chất lượng sau tinh gọn; và kiểm chứng vai trò của từng cải tiến bằng thí nghiệm loại bỏ thành phần (ablation study).
+Mục tiêu tổng quát là phát triển một biến thể khử sương hiệu quả của WDMamba, duy trì cấu trúc phục hồi hai giai đoạn nhưng giảm chi phí mạng tăng cường chi tiết. Các mục tiêu cụ thể gồm: giảm số tham số và GFLOPs so với mô hình tham chiếu; tăng FPS trong thiết lập đánh giá; hạn chế suy giảm chất lượng sau tinh gọn; và kiểm chứng vai trò của từng cải tiến bằng ablation study.
 
 Bài toán có thể được diễn giải theo tối ưu nhiều mục tiêu:
 \begin{equation}
@@ -43,16 +43,16 @@ với $\mathcal{E}_{\mathrm{restore}}$ là sai số khôi phục, $C_{\mathrm{co
 \subsection{Phạm vi nghiên cứu}
 Thực nghiệm đánh giá LightWaveDehaze trên SOTS-ITS, SOTS-OTS, I-HAZE và O-HAZE, so sánh với sáu phương pháp đối chứng và thực hiện tám nhóm ablation trên SOTS-ITS. Các phép đo được thực hiện trên NVIDIA A100-SXM4-80GB. Nghiên cứu giới hạn ở khử sương ảnh đơn; triển khai trên Edge Camera và đánh giá video đầu-cuối thuộc giai đoạn phát triển tiếp theo.
 
-Chất lượng phục hồi được đánh giá bằng PSNR và SSIM; hiệu quả suy luận được đánh giá bằng FPS, số tham số và GFLOPs. Chỉ số QSS được sử dụng bổ trợ để phân tích sự đánh đổi chất lượng--tốc độ trong từng tập dữ liệu. Các kết luận được xác lập trong phạm vi cấu hình và điều kiện thực nghiệm đã khảo sát.
+Chất lượng phục hồi được đánh giá bằng PSNR và SSIM; hiệu quả suy luận được đánh giá bằng FPS, số tham số và GFLOPs. Chỉ số QSS được sử dụng bổ trợ để phân tích sự đánh đổi chất lượng-tốc độ trong từng tập dữ liệu. Các kết luận được xác lập trong phạm vi cấu hình và điều kiện thực nghiệm đã khảo sát.
 
 \subsection{Đóng góp chính của đề tài}
 Các đóng góp chính của nghiên cứu gồm:
 \begin{enumerate}
 \item Xây dựng biến thể compact của pipeline WDMamba, với DEN gồm ba refinement groups, mỗi group hai U-Blocks, đồng thời bổ sung adapters ở mức đặc trưng và ảnh RGB.
 \item Sử dụng hàm loss giám sát tổng hợp MSE, L1 và edge để thích nghi mô hình; đánh giá chất lượng, FPS và chi phí tính toán trên bốn tập dữ liệu.
-\item Thực hiện tám nhóm ablation, bao gồm phép so sánh trực tiếp hai adapters, và phân tích chất lượng--tốc độ bằng các chỉ số gốc cùng QSS bổ trợ.
+\item Thực hiện tám nhóm ablation, bao gồm phép so sánh trực tiếp hai adapters, và phân tích chất lượng-tốc độ bằng các chỉ số gốc cùng QSS bổ trợ.
 \end{enumerate}
 Trên nền tảng Haar Wavelet, Mamba, LFRN và quy trình phục hồi hai giai đoạn của WDMamba \citep{wdmamba}, nghiên cứu tập trung cải tiến nhánh chi tiết, bổ sung adapters và đánh giá hiệu quả của cấu hình tinh gọn.
 
 \subsection*{Tổng kết phần giới thiệu}
-Bài toán cần giải quyết là giảm chi phí suy luận trong khi vẫn giữ khả năng phục hồi ảnh có ý nghĩa. Phạm vi ảnh đơn và phần cứng đánh giá đã được xác định rõ. Phần~\ref{ch:related} trình bày các hướng tiếp cận và cơ sở lý thuyết để làm rõ vì sao kiến trúc Wavelet--Mamba phù hợp làm điểm xuất phát.
+Bài toán cần giải quyết là giảm chi phí suy luận trong khi vẫn giữ khả năng phục hồi ảnh có ý nghĩa. Phạm vi ảnh đơn và phần cứng đánh giá đã được xác định rõ. Phần~\ref{ch:related} trình bày các hướng tiếp cận và cơ sở lý thuyết để làm rõ vì sao kiến trúc Wavelet-Mamba phù hợp làm điểm xuất phát.

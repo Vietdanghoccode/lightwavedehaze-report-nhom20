@@ -2,20 +2,15 @@
 \listoftables
 \listoffigures
 \clearpage
-\begin{center}
-{\Large\bfseries \TenDeTai\par}
-\vspace{0.4cm}
-{\large LightWaveDehaze: Efficient Single-Image Dehazing with Wavelet--Mamba Restoration and Residual Adapters\par}
-\end{center}
 \phantomsection\addcontentsline{toc}{section}{Tóm tắt đề tài}
 \section*{Tóm tắt đề tài}
-Khử sương ảnh đơn cho hệ thống camera đòi hỏi cân bằng chất lượng khôi phục và tốc độ xử lý. Nghiên cứu đề xuất LightWaveDehaze, một biến thể tinh gọn của WDMamba, nhằm giảm chi phí suy luận trong khi duy trì khả năng phục hồi ảnh. Mô hình giữ phân rã Haar Wavelet và nhánh phục hồi tần số thấp dựa trên Mamba, đồng thời rút gọn mạng tăng cường chi tiết và bổ sung hai mô-đun hiệu chỉnh dư: FeatureAdapter trong không gian đặc trưng và DetailAdapter trong không gian RGB. Quá trình huấn luyện sử dụng hàm mất mát kết hợp MSE, L1 và sai số biên.
+Khử sương ảnh đơn (single-image dehazing) cho hệ thống camera đòi hỏi cân bằng chất lượng khôi phục và tốc độ xử lý. Nghiên cứu đề xuất LightWaveDehaze, một biến thể tinh gọn của WDMamba, nhằm giảm chi phí inference trong khi duy trì khả năng phục hồi ảnh. Mô hình giữ phân rã Haar Wavelet và nhánh phục hồi tần số thấp dựa trên Mamba, đồng thời rút gọn Detail Enhancement Network (DEN) và bổ sung hai residual adapters: FeatureAdapter trong không gian đặc trưng và DetailAdapter trong không gian RGB. Quá trình huấn luyện sử dụng loss kết hợp MSE, L1 và edge loss.
 
-Thực nghiệm được tiến hành trên SOTS-ITS, SOTS-OTS, I-HAZE và O-HAZE, với sáu phương pháp đối chứng và tám nhóm thí nghiệm loại bỏ thành phần trên SOTS-ITS. LightWaveDehaze có 7.458 triệu tham số và 28.57 GFLOPs ở đầu vào $256\times256$, giảm tương ứng 33.74\% và 26.44\% so với WDMamba. Trên bốn tập dữ liệu, FPS tăng 6.77--33.63\% và SSIM tăng ở cả bốn tập. PSNR giảm 0.583--0.800 dB trên dữ liệu nhân tạo, nhưng tăng 0.610--4.523 dB trên hai tập kiểm thử sương thực, mỗi tập gồm năm ảnh. Thí nghiệm về adapters cho thấy kết hợp hai mô-đun giúp tăng 0.415 dB so với mạng tinh gọn không sử dụng adapters, đạt 34.628 FPS.
+Thực nghiệm được tiến hành trên SOTS-ITS, SOTS-OTS, I-HAZE và O-HAZE. LightWaveDehaze có 7.458 triệu tham số và 28.57 GFLOPs ở đầu vào $256\times256$, giảm tương ứng 33.74\% và 26.44\% so với WDMamba. Trên bốn tập dữ liệu, FPS tăng 6.77-33.63\% và SSIM tăng ở cả bốn tập. PSNR giảm 0.583-0.800 dB trên dữ liệu nhân tạo, nhưng tăng 0.610-4.523 dB trên hai tập kiểm thử sương thực, mỗi tập gồm năm ảnh. Thí nghiệm về adapters cho thấy kết hợp hai mô-đun giúp tăng 0.415 dB so với mạng tinh gọn không sử dụng adapters, đạt 34.628 FPS.
 
-Kết quả xác nhận hiệu quả của việc kết hợp tinh gọn nhánh chi tiết với hiệu chỉnh dư, đồng thời cho thấy sự đánh đổi PSNR trên sương nhân tạo. Phạm vi thực nghiệm là khử sương ảnh đơn trên GPU NVIDIA A100. Tối ưu và đánh giá trên Edge Camera, mở rộng sang video và kiểm tra tác động tới phát hiện/theo dõi đối tượng là các hướng phát triển tiếp theo.
+Kết quả xác nhận hiệu quả của việc kết hợp tinh gọn nhánh chi tiết với residual adapters, đồng thời cho thấy sự đánh đổi PSNR trên sương nhân tạo. Phạm vi thực nghiệm là single-image dehazing trên GPU NVIDIA A100. Tối ưu và đánh giá trên Edge Camera, mở rộng sang video và kiểm tra tác động tới object detection/object tracking là các hướng phát triển tiếp theo.
 
-\noindent\textbf{Từ khóa:} khử sương ảnh đơn; phục hồi ảnh; Haar Wavelet; Mamba; residual adapter; hiệu quả suy luận; Edge Camera.
+\noindent\textbf{Keywords:} single-image dehazing; image restoration; Haar Wavelet; Mamba; residual adapter; inference efficiency; Edge Camera.
 
 \clearpage
 \phantomsection\addcontentsline{toc}{section}{Danh mục từ viết tắt}
@@ -46,11 +41,11 @@ IWT & Inverse Wavelet Transform & Biến đổi wavelet ngược\\\hline
 LFRN & Low-Frequency Restoration Network & Mạng phục hồi tần số thấp\\\hline
 LFSSBlock & Low-Frequency State Space Block & Khối xử lý state space ở nhánh tần số thấp\\\hline
 LL, LH, HL, HH & Wavelet subbands & Các dải con của phân rã wavelet\\\hline
-MAC & Multiply--Accumulate & Phép nhân--cộng tích lũy\\\hline
-MHSA & Multi-Head Self-Attention & Tự chú ý nhiều đầu\\\hline
+MAC & Multiply-Accumulate & Phép nhân-cộng tích lũy\\\hline
+MHSA & Multi-Head Self-Attention & Cơ chế multi-head self-attention\\\hline
 MSE & Mean Squared Error & Sai số bình phương trung bình\\\hline
 PSNR & Peak Signal-to-Noise Ratio & Tỷ số tín hiệu cực đại trên nhiễu\\\hline
-QSS & Quality--Speed Score & Điểm tổng hợp chất lượng--tốc độ của nghiên cứu\\\hline
+QSS & Quality-Speed Score & Điểm tổng hợp chất lượng-tốc độ của nghiên cứu\\\hline
 RGB & Red, Green, Blue & Ba kênh màu đỏ, lục, lam\\\hline
 SOTS & Synthetic Objective Testing Set & Tập kiểm thử khách quan sương nhân tạo\\\hline
 SSIM & Structural Similarity Index & Chỉ số tương đồng cấu trúc\\\hline

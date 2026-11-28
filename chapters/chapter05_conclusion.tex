@@ -4,9 +4,9 @@ Nghiên cứu phát triển và đánh giá LightWaveDehaze theo mục tiêu gi�
 
 \subsection{Tổng kết công việc và mức độ hoàn thành}
 \paragraph*{Những công việc đã triển khai.}
-Từ khảo sát các nhóm phương pháp physical prior, CNN, Transformer, depth-guided và Wavelet--SSM, nghiên cứu lựa chọn WDMamba làm mô hình tham chiếu và phát triển LightWaveDehaze theo hướng tinh gọn nhánh DEN. Cấu hình gồm ba refinement groups với hai U-Blocks/group, FeatureAdapter trước FEM và DetailAdapter sau đầu ra RGB của DEN. Mô hình được huấn luyện thích nghi với hàm mất mát MSE kết hợp L1 và edge, sau đó đánh giá trên SOTS-ITS, SOTS-OTS, I-HAZE và O-HAZE.
+Từ khảo sát các nhóm phương pháp physical prior, CNN, Transformer, depth-guided và Wavelet-SSM, nghiên cứu lựa chọn WDMamba làm mô hình tham chiếu và phát triển LightWaveDehaze theo hướng tinh gọn nhánh DEN. Cấu hình gồm ba refinement groups với hai U-Blocks/group, FeatureAdapter trước FEM và DetailAdapter sau đầu ra RGB của DEN. Mô hình được huấn luyện thích nghi với hàm loss MSE kết hợp L1 và edge, sau đó đánh giá trên SOTS-ITS, SOTS-OTS, I-HAZE và O-HAZE.
 
-LightWaveDehaze được so sánh với sáu phương pháp: DCP, CAP, GridDehazeNet, MB-TaylorFormer V2, UDPNet và WDMamba. Tám nhóm ablation kiểm chứng giai đoạn xử lý, đầu vào, token mixer, độ sâu LFRN, độ sâu DEN, adapters, Fourier và loss. PSNR/SSIM đánh giá chất lượng, FPS và Parameters/GFLOPs đánh giá hiệu quả vận hành, còn QSS hỗ trợ lựa chọn điểm cân bằng chất lượng--tốc độ.
+LightWaveDehaze được so sánh với sáu phương pháp: DCP, CAP, GridDehazeNet, MB-TaylorFormer V2, UDPNet và WDMamba. Tám nhóm ablation kiểm chứng giai đoạn xử lý, đầu vào, token mixer, độ sâu LFRN, độ sâu DEN, adapters, Fourier và loss. PSNR/SSIM đánh giá chất lượng, FPS và Parameters/GFLOPs đánh giá hiệu quả vận hành, còn QSS hỗ trợ lựa chọn điểm cân bằng chất lượng-tốc độ.
 
 \paragraph*{Đánh giá mức độ hoàn thành mục tiêu.}
 \begin{table}[htbp]
@@ -15,10 +15,10 @@ LightWaveDehaze được so sánh với sáu phương pháp: DCP, CAP, GridDehaz
 \label{tab:objectives}
 \begin{tabularx}{\linewidth}{|P{2.1cm}|Y|Y|P{2.3cm}|}
 \hline \textbf{Mục tiêu} & \textbf{Phương pháp giải quyết} & \textbf{Kết quả và minh chứng} & \textbf{Mức độ}\\\hline
-Khử sương ảnh đơn & LFRN, IWT, DEN và adapters & Bảng~\ref{tab:sots-its}--\ref{tab:o-haze}: có kết quả trên 4 tập & Đã đạt\\\hline
+Khử sương ảnh đơn & LFRN, IWT, DEN và adapters & Bảng~\ref{tab:sots-its}-\ref{tab:o-haze}: có kết quả trên 4 tập & Đã đạt\\\hline
 Giảm tham số & DEN compact & 7.458 M, giảm 33.74\%; Bảng~\ref{tab:cost} & Đã đạt\\\hline
 Giảm tính toán & Giảm độ sâu, xử lý LL & 28.57 GFLOPs, giảm 26.44\%; Bảng~\ref{tab:cost} & Đã đạt\\\hline
-Tăng thông lượng & Cấu hình kiến trúc hiệu quả & FPS tăng 6.77--33.63\%; Bảng~\ref{tab:delta} & Đã đạt trên A100\\\hline
+Tăng thông lượng & Cấu hình kiến trúc hiệu quả & FPS tăng 6.77-33.63\%; Bảng~\ref{tab:delta} & Đã đạt trên A100\\\hline
 Duy trì chất lượng & Hai adapters và loss tổng hợp & SSIM tăng cả 4 tập; PSNR giảm ở tập nhân tạo & Đạt một phần\\\hline
 Kiểm tra đóng góp & 8 nhóm ablation & Tăng 0.415 dB nhờ adapters; Bảng~\ref{tab:ab-adapters} & Đã đạt trong phạm vi thử\\\hline
 Tổng quát hóa thực tế & Thử I-HAZE/O-HAZE & Có kết quả tích cực, mỗi test chỉ 5 ảnh & Đạt một phần\\\hline
@@ -41,7 +41,7 @@ Các kết quả chính gồm:
 \item \textbf{Lựa chọn độ sâu có căn cứ:} DEN hai U-Blocks/group có QSS cao hơn một và bốn block; LFRN 19 blocks có QSS tốt nhất trong ba độ sâu được đo.
 \end{itemize}
 
-Các kết quả xác nhận rằng tinh gọn DEN kết hợp hiệu chỉnh dư giúp giảm chi phí và tăng thông lượng trên GPU đánh giá. Hiệu quả trên sương thực cho thấy tiềm năng ứng dụng, trong khi suy giảm PSNR trên dữ liệu nhân tạo xác định yêu cầu cải thiện tiếp về chất lượng. Việc đưa mô hình lên camera cần thêm tối ưu backend và đo trực tiếp trên phần cứng đích.
+Các kết quả xác nhận rằng tinh gọn DEN kết hợp residual correction giúp giảm chi phí và tăng thông lượng trên GPU đánh giá. Hiệu quả trên sương thực cho thấy tiềm năng ứng dụng, trong khi suy giảm PSNR trên dữ liệu nhân tạo xác định yêu cầu cải thiện tiếp về chất lượng. Việc đưa mô hình lên camera cần thêm tối ưu backend và đo trực tiếp trên phần cứng đích.
 
 \subsection{Hạn chế của nghiên cứu}
 \paragraph*{Khoảng cách chất lượng trên sương nhân tạo.}
@@ -67,4 +67,4 @@ Thực nghiệm hiện giới hạn ở ảnh đơn trên GPU máy chủ. Bộ n
 Lộ trình phát triển ưu tiên mở rộng và chuẩn hóa thực nghiệm, tiếp theo là nâng chất lượng mô hình tinh gọn, tối ưu phần cứng đích và đánh giá trên các tác vụ camera thực tế.
 
 \subsection*{Tổng kết}
-LightWaveDehaze kết hợp nền tảng phục hồi Wavelet--Mamba với DEN tinh gọn và hiệu chỉnh dư ở hai mức. Thực nghiệm cho thấy mô hình giảm 33.74\% tham số, giảm 26.44\% GFLOPs và tăng FPS 6.77--33.63\% so với WDMamba. Hai adapters cải thiện 0.415 dB trên cùng mạng tinh gọn. Kết quả xác nhận hiệu quả của hướng thiết kế về chi phí và thông lượng, đồng thời chỉ ra nhu cầu nâng PSNR trên sương nhân tạo và kiểm chứng trực tiếp trên Edge Camera.
+LightWaveDehaze kết hợp nền tảng phục hồi Wavelet-Mamba với DEN tinh gọn và residual correction ở hai mức. Thực nghiệm cho thấy mô hình giảm 33.74\% tham số, giảm 26.44\% GFLOPs và tăng FPS 6.77-33.63\% so với WDMamba. Hai adapters cải thiện 0.415 dB trên cùng mạng tinh gọn. Kết quả xác nhận hiệu quả của hướng thiết kế về chi phí và thông lượng, đồng thời chỉ ra nhu cầu nâng PSNR trên sương nhân tạo và kiểm chứng trực tiếp trên Edge Camera.
