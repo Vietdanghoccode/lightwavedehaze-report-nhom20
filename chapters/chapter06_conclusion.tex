@@ -1,0 +1,9 @@
+\section{Kết luận}
+\label{ch:conclusion}
+
+\subsection{Tổng kết công việc}
+Nhóm đã xây dựng LightWaveDehaze để khử sương trên ảnh đơn. Mô hình giữ nhánh Wavelet--Mamba để phục hồi dải tần số thấp và dùng DEN tinh gọn để tinh chỉnh ảnh sau tái tạo. Nhóm bổ sung FeatureAdapter để hiệu chỉnh feature map và DetailAdapter để hiệu chỉnh ảnh RGB, sau đó tinh chỉnh mô hình bằng hàm loss kết hợp MSE, L1 và sai số biên.
+
+Nhóm đã so sánh LightWaveDehaze với sáu phương pháp trên SOTS-ITS, SOTS-OTS, I-HAZE và O-HAZE. So với WDMamba, mô hình giảm 33.74\% số tham số và 26.44\% GFLOPs, đồng thời tăng thông lượng từ 6.77\% đến 33.63\% trên GPU A100. SSIM tăng trên cả bốn tập; PSNR giảm trên hai tập sương nhân tạo và tăng trên hai tập sương thực.
+
+Nhóm cũng đã thực hiện tám nhóm thí nghiệm ablation trên SOTS-ITS để đánh giá các lựa chọn kiến trúc và hàm loss. Khi giữ nguyên DEN tinh gọn, việc bổ sung cả hai adapter làm PSNR tăng từ 29.312 lên 29.727 dB, trong khi thông lượng giảm từ 36.020 xuống 34.628 FPS.

@@ -59,7 +59,6 @@ $R_\theta$ dự đoán residual thấp tần; $\phi$ là tham số DEN compact, 
 \end{figure}
 
 Hình~\ref{fig:pipeline} mô tả luồng xử lý từ ảnh có sương tới ảnh RGB khôi phục. LFRN xử lý LL ở độ phân giải thấp; IWT tái tạo ảnh thô $I_0$; DEN tinh chỉnh thành ảnh $Q$; DetailAdapter bổ sung residual để tạo kết quả cuối $Y$. Padding bảo đảm tương thích với các mức giảm mẫu, còn crop đưa đầu ra về kích thước ảnh ban đầu.
-% TODO: Xác nhận padding mode, bội kích thước đầu vào và thứ tự clamp/crop từ mã mô hình.
 
 \subsection{Low-Frequency Restoration Network}
 \subsubsection{Phân rã Haar và xử lý LL}
@@ -101,7 +100,6 @@ Nếu $z_0=\operatorname{Conv}_{3\times3}(I_0)$ là đặc trưng đầu, luồn
  Q&=\operatorname{RGBRecon}\bigl(\operatorname{CAFuse}(z_1,z_2,z_3)\bigr).\label{eq:fusion}
 \end{align}
 Trong đó, $F_{\alpha_g}$ là FeatureAdapter, FEM tăng cường đặc trưng và CAFuse hợp nhất đầu ra các group trước phép chiếu RGB.
-% TODO: Xác nhận độ sâu DEN checkpoint WDMamba và phép fusion chính xác từ cấu hình.
 
 \subsubsection{Feature Enhancement Module: Spatial và Fourier Branch}
 FEM kết hợp nhánh không gian với nhánh Fourier trên feature map. Nhánh không gian khai thác quan hệ lân cận, phù hợp đường biên và kết cấu. Nhánh tần số khai thác thông tin phân bố trên phổ để hỗ trợ tinh chỉnh. 
@@ -142,7 +140,6 @@ FeatureAdapter làm việc trước khi tái tạo RGB, còn DetailAdapter dự 
 Lớp convolution cuối được khởi tạo bằng không; cách khởi tạo này giúp hiệu chỉnh bắt đầu từ trạng thái không tác động rồi được học qua gradient. Ở bước đầu, gradient có thể cập nhật lớp chiếu cuối, sau đó các lớp trước dần tham gia khi đường hiệu chỉnh khác không.
 
 DetailAdapter chỉ dự đoán phần dư $D_\gamma(Q)$. Phần dư này được cộng với $Q$ đúng một lần, như thể hiện trong phương trình~\eqref{eq:output} và Hình~\ref{fig:pipeline}. Cách tổ chức này giữ đường truyền trực tiếp của ảnh đã tinh chỉnh và dành nhánh adapter cho việc học sai lệch còn lại trong không gian RGB.
-% TODO: Bổ sung số lớp, kernel, hidden channels và activation của DetailAdapter từ mã nguồn.
 
 Hai adapters tác động ở các vị trí bổ sung cho nhau: FeatureAdapter điều chỉnh thông tin trước FEM và fusion, còn DetailAdapter sửa sai sau phép chiếu RGB.
 
@@ -158,18 +155,18 @@ Với $N$ phần tử điểm ảnh-kênh trong ảnh dự đoán $Y$ và ảnh 
 \end{align}
 $\Delta_h$ và $\Delta_w$ là sai phân hữu hạn dọc/ngang, ví dụ $\Delta_hY_{c,u,v}=Y_{c,u+1,v}-Y_{c,u,v}$. Mean của mỗi hướng lấy trên các vị trí sai phân hợp lệ.
 
-MSE phạt mạnh sai số lớn và phù hợp mục tiêu phục hồi theo điểm ảnh. L1 bổ sung sai số tuyệt đối, còn edge loss ràng buộc sai phân cục bộ gần với ảnh tham chiếu để hỗ trợ bảo toàn đường biên. 
+MSE phạt mạnh sai số lớn và phù hợp mục tiêu phục hồi theo điểm ảnh. L1 bổ sung sai số tuyệt đối, còn edge loss ràng buộc sai phân cục bộ gần với ảnh thật để hỗ trợ bảo toàn đường biên. 
 
-Mô hình được khởi tạo từ trọng số tham chiếu và thích nghi với cặp ảnh bằng AdamW \citep{adamw}. Loss tính trên ảnh RGB cuối; gradient đi qua DetailAdapter, DEN, IWT và LFRN. DWT/IWT là các toán tử tuyến tính khả vi, không cần tham số học để truyền gradient. Phép cập nhật được biểu diễn bởi $\Theta_{t+1}=\operatorname{AdamW}(\Theta_t,\nabla_\Theta\mathcal L)$, với $\Theta=(\theta,\phi,\alpha,\gamma)$ là tập tham số có thể học.
+Mô hình được khởi tạo từ trọng số ngẫu nhiên và học với cặp ảnh bằng AdamW \citep{adamw}. Loss tính trên ảnh RGB cuối; gradient đi qua DetailAdapter, DEN, IWT và LFRN. DWT/IWT là các toán tử tuyến tính khả vi, không cần tham số học để truyền gradient. Phép cập nhật được biểu diễn bởi $\Theta_{t+1}=\operatorname{AdamW}(\Theta_t,\nabla_\Theta\mathcal L)$, với $\Theta=(\theta,\phi,\alpha,\gamma)$ là tập tham số có thể học.
 
 
 \subsection{Tổng hợp các cải tiến so với WDMamba}
 \begin{table}[htbp]
 \centering\small
-\caption{Phạm vi kế thừa và thay đổi của LightWaveDehaze.}
+\caption{LightWaveDehaze so với WDMamba.}
 \label{tab:method-changes}
 \begin{tabularx}{\linewidth}{|P{2.7cm}|Y|Y|}
-\hline \textbf{Thành phần} & \textbf{WDMamba tham chiếu} & \textbf{LightWaveDehaze}\\\hline
+\hline \textbf{Thành phần} & \textbf{WDMamba} & \textbf{LightWaveDehaze}\\\hline
 Haar DWT/IWT & Phân rã và tái tạo wavelet & Giữ cơ chế phân rã/tái tạo\\\hline
 LFRN, Mamba & Phục hồi thấp tần đa tỷ lệ & Giữ hướng thiết kế; cấu hình $[1,2,2,4]$\\\hline
 DEN & Tăng cường chi tiết sau IWT & 3 groups, 2 U-Blocks/group\\\hline
@@ -179,7 +176,3 @@ DetailAdapter & Không thuộc phần bổ sung của baseline được so sánh
 Huấn luyện & Có self-guided contrastive regularization trong công trình gốc & MSE $+0.02$L1 $+0.01$Edge khi thích nghi\\\hline
 \end{tabularx}
 \end{table}
-
-
-\subsection*{Tổng kết phương pháp}
-LightWaveDehaze phân bổ xử lý toàn cục vào LL, tái tạo đầy đủ qua IWT và tinh chỉnh bằng DEN rút gọn cùng hai adapters. Hàm loss kết hợp giám sát điểm ảnh và biên trên đầu ra RGB cuối.

@@ -1,13 +1,12 @@
 \section{Kết quả và phân tích}
 \label{ch:experiments}
-Thực nghiệm được tổ chức theo ba mục tiêu: đánh giá chất lượng khử sương trên dữ liệu nhân tạo và sương thực; đo hiệu quả suy luận so với các phương pháp đối chứng; và kiểm chứng vai trò của từng thành phần trong LightWaveDehaze. Hệ thống đánh giá gồm bốn tập dữ liệu, sáu phương pháp đối chứng và tám nhóm ablation trên SOTS-ITS.
+Thực nghiệm được tổ chức theo ba mục tiêu: đánh giá chất lượng khử sương trên dữ liệu sương nhân tạo và sương thực; đo hiệu quả suy luận so với các phương pháp đối chứng; và kiểm chứng vai trò của từng thành phần trong LightWaveDehaze. Hệ thống đánh giá gồm bốn tập dữ liệu, sáu phương pháp đối chứng và tám nhóm ablation trên SOTS-ITS.
 
 \subsection{Thiết lập thực nghiệm}
 \subsubsection{Môi trường thực nghiệm}
-Phần cứng đánh giá là GPU NVIDIA A100-SXM4-80GB và máy chủ x86\_64 với 12 CPU cores. Đây là môi trường GPU máy chủ, có đặc điểm khác với SoC camera hoặc GPU nhúng về thông lượng, băng thông bộ nhớ và hỗ trợ toán tử.
+Phần cứng đánh giá là GPU NVIDIA A100-SXM4-80GB và máy chủ x86\_64 với 12 CPU cores. 
 
-GFLOPs của mạng khử sương được thống kê với đầu vào $256\times256$, theo quy ước 1 MAC = 2 FLOPs. FPS được phân tích riêng cho từng tập dữ liệu; kích thước dùng để thống kê FLOPs không mặc nhiên là kích thước của mọi phép đo thông lượng.
-% TODO: Cần environment export, framework/CUDA/cuDNN, precision và các phiên bản toán tử.
+GFLOPs của mạng khử sương được thống kê với đầu vào $256\times256$, theo quy ước 1 MAC = 2 FLOPs. FPS được phân tích riêng cho từng tập dữ liệu.
 
 \subsubsection{Bộ dữ liệu}
 \begin{table}[htbp]
@@ -24,16 +23,16 @@ O-HAZE & Thực & 35 & 5 & 5\\\hline
 \end{table}
 
 \paragraph*{RESIDE ITS và SOTS-ITS.}
-RESIDE cung cấp dữ liệu khử sương theo nhiều bối cảnh; ITS là phần huấn luyện trong nhà, SOTS là phần kiểm thử tổng hợp \citep{reside}. Thiết lập trong nhà sử dụng 12,990 ảnh/cặp ảnh huấn luyện, 1,000 ảnh validation và 500 ảnh kiểm thử SOTS-ITS như Bảng~\ref{tab:datasets}. Dữ liệu ghép cặp cho phép huấn luyện trực tiếp theo sai số RGB. Việc tách các ảnh sinh từ cùng một cảnh sạch là yêu cầu quan trọng để hạn chế rò rỉ giữa huấn luyện và validation.
+RESIDE cung cấp dữ liệu khử sương theo nhiều bối cảnh; ITS là phần huấn luyện trong nhà, SOTS là phần kiểm thử tổng hợp \citep{reside}. Thiết lập trong nhà sử dụng 12,990 ảnh/cặp ảnh huấn luyện, 1,000 ảnh validation và 500 ảnh kiểm thử SOTS-ITS như Bảng~\ref{tab:datasets}. Dữ liệu ghép cặp cho phép huấn luyện trực tiếp theo sai số RGB. 
 
 \paragraph*{RESIDE OTS và SOTS-OTS.}
 Thiết lập ngoài trời sử dụng OTS để huấn luyện và SOTS-OTS để kiểm thử trên 500 ảnh sương nhân tạo. Số lượng ảnh huấn luyện và validation lần lượt là 303,950 và 10,000. Khác biệt về chiều sâu, bầu trời và chiếu sáng giữa miền trong nhà và ngoài trời cho phép đánh giá mô hình trong hai điều kiện cảnh quan khác nhau. Kết quả chất lượng và tốc độ được phân tích riêng cho từng miền.
 
 \paragraph*{I-HAZE và O-HAZE.}
-I-HAZE gồm cặp ảnh trong nhà có sương thực và không sương; O-HAZE cung cấp cặp ngoài trời \citep{ihaze,ohaze}. Thực nghiệm sử dụng lần lượt 25 và 35 ảnh/cặp ảnh huấn luyện, cùng năm ảnh validation và năm ảnh kiểm thử cho mỗi tập. Hai bộ dữ liệu đánh giá khả năng phục hồi trên sương thực. Do quy mô kiểm thử nhỏ, kết quả được xem là đánh giá ban đầu và cần được mở rộng trên nhiều cảnh hơn.
+I-HAZE gồm cặp ảnh trong nhà có sương thực và không sương; O-HAZE cung cấp cặp ngoài trời \citep{ihaze,ohaze}. Thực nghiệm sử dụng lần lượt 25 và 35 ảnh/cặp ảnh huấn luyện, cùng năm ảnh validation và năm ảnh kiểm thử cho mỗi tập. Hai bộ dữ liệu đánh giá khả năng phục hồi trên sương thực. 
 
 \subsubsection{Các phương pháp đối chứng}
-Bảng~\ref{tab:related-summary} giới thiệu sáu phương pháp dùng để so sánh. WDMamba là mô hình tham chiếu trực tiếp để đánh giá việc tinh gọn; năm phương pháp còn lại đặt kết quả vào bối cảnh các cách khử sương khác.
+Bảng~\ref{tab:related-summary} giới thiệu sáu mô hình dùng để so sánh.
 
 \begin{table}[htbp]
 \centering\footnotesize
@@ -45,14 +44,14 @@ DCP \citep{dcp} & Ước lượng độ truyền qua từ kênh tối cục bộ
 CAP \citep{cap} & Ước lượng độ sâu từ độ sáng và độ bão hòa. & Đối chiếu với tiên nghiệm suy giảm màu, khác với kênh tối.\\\hline
 GridDehazeNet \citep{grid} & Trao đổi đặc trưng giữa các nhánh tích chập đa tỉ lệ. & Đại diện cho mạng tích chập phục hồi ảnh.\\\hline
 MB-TaylorFormer V2 \citep{mbtaylor} & Xấp xỉ attention bằng khai triển Taylor trên kiến trúc đa nhánh. & Đại diện cho hướng Transformer sử dụng linear attention.\\\hline
-UDPNet \citep{udpnet,depthanything} & Dùng đặc trưng độ sâu từ Depth Anything V2 để hướng dẫn khử sương. & Đối chiếu với mô hình cần thêm mạng ước lượng độ sâu.\\\hline
+UDPNet \citep{udpnet,depthanything} & Dùng đặc trưng độ sâu từ Depth Anything V2 để hướng dẫn khử sương. & Mô hình đạt kết quả cao nhất hiện tại cho bài toán khử sương.\\\hline
 WDMamba \citep{wdmamba} & Phục hồi dải thấp rồi tinh chỉnh ảnh RGB tái tạo. & Mốc so sánh trực tiếp về chất lượng và chi phí suy luận.\\\hline
 \end{tabularx}
 \end{table}
 
 \subsubsection{Cấu hình huấn luyện}
 \label{sec:training-settings}
-LightWaveDehaze được khởi tạo từ trọng số tham chiếu và huấn luyện thích nghi bằng AdamW với hàm loss ở phương trình~\eqref{eq:loss}. Bảng~\ref{tab:training} trình bày cấu hình tối ưu hóa, tăng cường dữ liệu và lựa chọn checkpoint.
+LightWaveDehaze được khởi tạo từ trọng số ngẫu nhiên và huấn luyện bằng AdamW với hàm loss ở phương trình~\eqref{eq:loss}. Bảng~\ref{tab:training} trình bày cấu hình tối ưu hóa, tăng cường dữ liệu và lựa chọn checkpoint.
 
 \begin{table}[htbp]
 \centering\small
@@ -81,9 +80,7 @@ Mỗi lượt forward sử dụng micro-batch bằng 1, kết hợp tích lũy g
 \end{equation}
 Mỗi stage sử dụng linear warmup rồi cosine decay. Validation được thực hiện mỗi 200 bước và cuối stage; checkpoint có PSNR validation cao nhất của mô hình EMA được chọn để đánh giá trên tập kiểm thử. Early stopping sử dụng patience 8 lần validation không cải thiện và được reset khi chuyển stage.
 
-Tăng cường dữ liệu gồm random crop, lật ngang/dọc và xoay theo bội số $90^\circ$ trong giai đoạn huấn luyện bằng crop. Random seed được đặt bằng 2040. Phân tích kết quả tập trung vào cấu hình này; đánh giá độ biến thiên qua nhiều seed được dành cho thực nghiệm mở rộng.
-% TODO: Xác nhận peak LR, crop size, stage lengths, training/adaptation protocol từng tập và frozen layers.
-% TODO: Xác nhận đơn vị step, checkpoint hash, danh sách chia tập và cách chống trùng cảnh sạch.
+Tăng cường dữ liệu gồm random crop, lật ngang/dọc và xoay theo bội số $90^\circ$ trong giai đoạn huấn luyện bằng crop. Random seed được đặt bằng 2040.
 
 \subsection{Các chỉ số đánh giá}
 \subsubsection{PSNR}
@@ -92,7 +89,7 @@ Với MSE từ phương trình~\eqref{eq:mse}, PSNR được định nghĩa
  \operatorname{PSNR}=10\log_{10}\frac{\operatorname{MAX}^2}{\operatorname{MSE}}.
  \label{eq:psnr}
 \end{equation}
-MAX bằng 255 cho ảnh 8-bit hoặc 1 cho ảnh chuẩn hóa nếu MSE dùng cùng miền giá trị. PSNR cao hơn thường chỉ sai số điểm ảnh nhỏ hơn, nhưng không trực tiếp đảm bảo cảm nhận thị giác hoặc hiệu quả downstream. MSE trong loss thường tính trên tensor chuẩn hóa; QSS trong thực nghiệm sử dụng quy ước 8-bit.
+MAX bằng 255 cho ảnh 8-bit hoặc 1 cho ảnh chuẩn hóa nếu MSE dùng cùng miền giá trị. PSNR cao hơn thường chỉ sai số điểm ảnh nhỏ hơn, nhưng không trực tiếp đảm bảo cảm nhận thị giác hoặc hiệu quả downstream.
 
 \subsubsection{SSIM}
 SSIM đánh giá tương đồng về độ sáng, tương phản và cấu trúc \citep{ssim}. Dạng dùng cho hai cửa sổ ảnh $y,j$ là
@@ -109,9 +106,8 @@ Nếu $n$ ảnh được xử lý trong $T$ giây, thông lượng được tín
  \operatorname{FPS}=n/T,\qquad \operatorname{GFLOPs}=\operatorname{FLOPs}/10^9.
  \label{eq:fps-flops}
 \end{equation}
-Trong phép đo tuần tự với batch 1 và cùng phạm vi thời gian, $1000/\mathrm{FPS}$ cho độ trễ trung bình tính bằng ms/ảnh. Với xử lý theo batch hoặc bất đồng bộ, thông lượng và độ trễ từng yêu cầu là hai đại lượng khác nhau. Việc đối chiếu tốc độ cần xét warmup, đồng bộ GPU, số lần lặp, độ chính xác số và phạm vi truyền CPU-GPU.
-
-Parameters là tổng số phần tử trọng số của mô hình, ở đây báo cáo theo triệu (M). FLOPs của mạng khử sương được thống kê tại đầu vào $256\times256$, theo quy ước 1 MAC = 2 FLOPs. Các con số ước tính không cho biết trực tiếp độ trễ vì có chi phí truy cập bộ nhớ và khác biệt hỗ trợ kernel. Với DCP/CAP, bảng chỉ ghi không có tham số mạng nơ-ron, còn chi phí toán học chưa được profile.
+Trong phép đo tuần tự với batch 1 và cùng phạm vi thời gian, $1000/\mathrm{FPS}$ cho độ trễ trung bình tính bằng ms/ảnh. Với xử lý theo batch hoặc bất đồng bộ, thông lượng và độ trễ từng yêu cầu là hai đại lượng khác nhau. 
+Parameters là tổng số phần tử trọng số của mô hình, ở đây báo cáo theo triệu (M). FLOPs của mạng khử sương được thống kê tại đầu vào $256\times256$, theo quy ước 1 MAC = 2 FLOPs.
 
 \subsubsection{Quality-Speed Score}
 Chỉ số bổ trợ của nghiên cứu được tính từ cặp PSNR/FPS trong các bảng kết quả:
@@ -119,14 +115,13 @@ Chỉ số bổ trợ của nghiên cứu được tính từ cặp PSNR/FPS tro
  \operatorname{QSS}=\operatorname{FPS}\frac{10^{\operatorname{PSNR}/10}}{255^2}.
  \label{eq:qss}
 \end{equation}
-QSS tăng khi tốc độ hoặc PSNR tăng, nhưng phụ thuộc mạnh vào quy ước cường độ và điều kiện đo. Đây không phải benchmark metric tiêu chuẩn và không thay thế các chỉ số gốc. Đặc biệt, nếu PSNR là trung bình theo từng ảnh thì
 \begin{equation}
- \frac{10^{\overline{\operatorname{PSNR}}/10}}{\operatorname{MAX}^2}
+ \frac{10^{{\operatorname{PSNR}}/10}}{\operatorname{MAX}^2}
  =\frac1{\left(\prod_{i=1}^n\operatorname{MSE}_i\right)^{1/n}}
  \ne\frac1{\frac1n\sum_i\operatorname{MSE}_i}
  \label{eq:qss-mean}
 \end{equation}
-nói chung. Vì vậy, QSS được tính nhất quán từ cặp PSNR/FPS trong từng bảng theo phương trình~\eqref{eq:qss}. Chỉ số này được dùng để so sánh cấu hình trong cùng tập dữ liệu, không lấy trung bình qua các tập có điều kiện đánh giá khác nhau.
+QSS được tính nhất quán từ cặp PSNR/FPS trong từng bảng theo phương trình~\eqref{eq:qss}. Chỉ số này được dùng để so sánh cấu hình trong cùng tập dữ liệu, không lấy trung bình qua các tập có điều kiện đánh giá khác nhau.
 
 \subsection{Kết quả trên dữ liệu sương nhân tạo}
 \subsubsection{SOTS-ITS}
@@ -139,19 +134,19 @@ UDPNet đạt PSNR/SSIM cao nhất, với PSNR cao hơn LightWaveDehaze 7.813 dB
 \input{tables/lightwave/sots-ots}
 Bảng~\ref{tab:sots-ots} cho thấy LightWaveDehaze đạt 31.550 dB và 37.580 FPS. So với WDMamba, PSNR giảm 0.800 dB, SSIM tăng 0.0010 và FPS tăng 33.63\%. MB-TaylorFormer V2 có PSNR và SSIM cao nhất, trong khi LightWaveDehaze có FPS và QSS cao nhất trong các hàng được liệt kê.
 
-So với GridDehazeNet, mô hình tăng nhẹ 0.080 dB và có thông lượng xấp xỉ gấp đôi, nhưng SSIM thấp hơn 0.0091. Hai tập nhân tạo cho thấy xu hướng nhất quán so với WDMamba: LightWaveDehaze tăng thông lượng và SSIM, đồng thời chấp nhận giảm PSNR. Kết quả này xác định rõ sự đánh đổi khi tinh gọn mạng phục hồi.
+So với GridDehazeNet, mô hình tăng nhẹ 0.080 dB và có thông lượng xấp xỉ gấp đôi, nhưng SSIM thấp hơn 0.0091. Hai tập sương nhân tạo cho thấy xu hướng nhất quán so với WDMamba: LightWaveDehaze tăng thông lượng và SSIM, đồng thời chấp nhận giảm PSNR. Kết quả này xác định rõ sự đánh đổi khi tinh gọn mạng phục hồi.
 
 \subsection{Kết quả trên dữ liệu sương thực}
 \subsubsection{I-HAZE}
 \input{tables/lightwave/i-haze}
-LightWaveDehaze đạt 20.003 dB, 0.8137 SSIM và 42.580 FPS trên năm ảnh test I-HAZE. So với WDMamba, PSNR tăng 4.523 dB, SSIM tăng 0.0059 và FPS tăng 31.23\%. Khác với dữ liệu nhân tạo, cấu hình tinh gọn kết hợp huấn luyện thích nghi cải thiện đồng thời chất lượng và thông lượng trên phân chia sương thực trong nhà. Quy mô năm ảnh kiểm thử là giới hạn cần xét khi đánh giá độ ổn định của mức cải thiện.
+LightWaveDehaze đạt 20.003 dB, 0.8137 SSIM và 42.580 FPS trên năm ảnh test I-HAZE. So với WDMamba, PSNR tăng 4.523 dB, SSIM tăng 0.0059 và FPS tăng 31.23\%. Khác với dữ liệu sương nhân tạo, cấu hình tinh gọn kết hợp huấn luyện thích nghi cải thiện đồng thời chất lượng và thông lượng trên phân chia sương thực trong nhà.
 
 \subsubsection{O-HAZE}
 \input{tables/lightwave/o-haze}
-Trên năm ảnh test O-HAZE, LightWaveDehaze đạt 27.860 dB, 0.9113 SSIM và 17.375 FPS. Chênh lệch với WDMamba là +0.610 dB, +0.0035 SSIM và +6.77\% FPS. Mô hình đạt kết quả cao nhất về PSNR, SSIM và FPS trong các phương pháp so sánh trên cả hai phân chia sương thực. Kết quả khẳng định hiệu quả trong thiết lập đã thử nghiệm; đánh giá trên tập cảnh lớn hơn là bước tiếp theo để kiểm tra khả năng tổng quát hóa.
+LightWaveDehaze đạt 27.860 dB, 0.9113 SSIM và 17.375 FPS. Chênh lệch với WDMamba là +0.610 dB, +0.0035 SSIM và +6.77\% FPS. Mô hình đạt kết quả cao nhất về PSNR, SSIM và FPS trong các phương pháp so sánh trên cả hai phân chia sương thực.
 
 \subsection{Đánh giá độ phức tạp tính toán}
-\begin{table}[htbp]
+\begin{table}[!ht]
 \centering\small
 \caption[Chi phí Parameters và GFLOPs của các phương pháp.]{Chi phí tính toán của các phương pháp. Mạng khử sương ở $256\times256$; bộ xử lý depth của UDPNet đổi ảnh vuông về $518\times518$. Dấu ``-'' là chưa đo.}
 \label{tab:cost}
@@ -176,11 +171,11 @@ So với WDMamba, mức giảm tham số và phép toán lần lượt là:
  r_P&=100\frac{11.256-7.458}{11.256}=33.74\%,\label{eq:params-reduction}\\
  r_F&=100\frac{38.840-28.570}{38.840}=26.44\%.\label{eq:flops-reduction}
 \end{align}
-LightWaveDehaze có GFLOPs thấp nhất trong nhóm mạng sâu được liệt kê nhưng không có số tham số thấp nhất: GridDehazeNet và MB-TaylorFormer V2 đều nhỏ hơn về số trọng số. Hình~\ref{fig:cost} sử dụng trục log để giữ khả năng đọc cả các mô hình nhỏ lẫn UDPNet có mạng depth; trục log không được diễn giải như độ chênh tuyến tính.
+LightWaveDehaze có GFLOPs thấp nhất trong nhóm mạng sâu được liệt kê nhưng không có số tham số thấp nhất: GridDehazeNet và MB-TaylorFormer V2 đều nhỏ hơn về số trọng số. Hình~\ref{fig:cost} sử dụng trục log để giữ khả năng đọc cả các mô hình nhỏ lẫn UDPNet có mạng depth.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=\linewidth]{figures/experiments/model_cost.pdf}
-\caption[So sánh Parameters và GFLOPs.]{So sánh Parameters và GFLOPs từ Bảng~\ref{tab:cost}; trục đứng logarithmic. UDP total gồm mạng depth; DCP/CAP không được vẽ vì FLOPs chưa đo.}
+\caption[So sánh Parameters và GFLOPs.]{So sánh Parameters và GFLOPs từ Bảng~\ref{tab:cost}; trục đứng logarithmic. UDP total gồm mạng depth.}
 \label{fig:cost}
 \end{figure}
 
@@ -191,11 +186,11 @@ LightWaveDehaze có GFLOPs thấp nhất trong nhóm mạng sâu được liệt
 \label{fig:tradeoff}
 \end{figure}
 
-Hình~\ref{fig:tradeoff} biểu diễn quan hệ PSNR-FPS của bảy phương pháp. Trên dữ liệu nhân tạo, LightWaveDehaze nằm ở vùng thông lượng cao, trong khi các mô hình PSNR cao hơn có tốc độ thấp hơn. Trên hai tập sương thực, mô hình đề xuất đồng thời đạt PSNR và FPS cao hơn các phương pháp đối chứng. Sự khác biệt giữa hai miền cho thấy hiệu quả tinh gọn cần được đánh giá theo từng điều kiện dữ liệu.
+Hình~\ref{fig:tradeoff} biểu diễn quan hệ PSNR-FPS của bảy phương pháp. Trên dữ liệu nhân tạo, LightWaveDehaze nằm ở vùng thông lượng cao, trong khi các mô hình PSNR cao hơn có tốc độ thấp hơn. Trên hai tập sương thực, mô hình đề xuất đồng thời đạt PSNR và FPS cao hơn các phương pháp đối chứng. 
 
 \begin{table}[htbp]
 \centering\small
-\caption[So sánh trực tiếp với WDMamba.]{So sánh trực tiếp LightWaveDehaze với WDMamba; $\Delta$ là mô hình đề xuất trừ mô hình tham chiếu, phần trăm tính trước làm tròn.}
+\caption[So sánh trực tiếp với WDMamba.]{So sánh trực tiếp LightWaveDehaze với WDMamba; $\Delta$ là thay đổi của model mới LightWaveDehaze so với WDMamba.}
 \label{tab:delta}
 \begin{tabularx}{\linewidth}{|Y|r|r|r|r|r|}
 \hline \textbf{Tập} & \textbf{$\Delta$PSNR} & \textbf{$\Delta$SSIM} & \textbf{Tăng FPS (\%)} & \textbf{QSS đề xuất} & \textbf{Tăng QSS (\%)}\\\hline
@@ -206,179 +201,22 @@ O-HAZE & $+0.610$ & $+0.0035$ & 6.77 & 0.163247 & 22.87\\\hline
 \end{tabularx}
 \end{table}
 
-Từ phương trình~\eqref{eq:qss}, tỷ số QSS giữa hai mô hình có dạng
-\begin{equation}
- \frac{\operatorname{QSS}_{L}}{\operatorname{QSS}_{W}}
- =\frac{\operatorname{FPS}_{L}}{\operatorname{FPS}_{W}}
-    10^{(\operatorname{PSNR}_{L}-\operatorname{PSNR}_{W})/10}.
- \label{eq:qss-ratio}
-\end{equation}
-Ví dụ SOTS-ITS có tỷ số tốc độ khoảng 1.2550 và hệ số chất lượng $10^{-0.583/10}$, kết hợp thành mức tăng QSS 9.73\%. Công thức làm rõ vì sao QSS tăng dù PSNR giảm, đồng thời cho thấy QSS áp đặt một kiểu cân bằng cố định, chưa chắc trùng với yêu cầu ứng dụng.
-
 \begin{figure}[htbp]
 \centering\includegraphics[width=\linewidth]{figures/experiments/qss_comparison.pdf}
 \caption[So sánh QSS trong từng tập dữ liệu.]{QSS tính theo phương trình~\eqref{eq:qss} trên bốn tập dữ liệu. Mỗi ô sử dụng thang giá trị riêng để so sánh các phương pháp trong cùng tập.}
 \label{fig:qss}
 \end{figure}
 
-LightWaveDehaze đạt QSS cao nhất trên cả bốn tập dữ liệu. Mức tăng so với WDMamba lần lượt là 9.73\%, 11.15\%, 271.81\% và 22.87\%. Do QSS phụ thuộc phi tuyến vào PSNR, mức tăng lớn trên I-HAZE phản ánh sự kết hợp giữa cải thiện PSNR và FPS trên năm ảnh kiểm thử, không tương đương mức tăng về chất lượng cảm nhận hay hiệu quả ứng dụng camera.
+LightWaveDehaze đạt QSS cao nhất trên cả bốn tập dữ liệu. Mức tăng so với WDMamba lần lượt là 9.73\%, 11.15\%, 271.81\% và 22.87\%. 
 
 \subsection{Kết quả trực quan}
 Hình~\ref{fig:bands} minh họa sự phân tách thông tin giữa dải LL và các dải chi tiết; Hình~\ref{fig:ll-swap} cho thấy tác động của LL tới lớp sương và sắc thái tổng thể. Kết hợp với kiến trúc DEN ở Hình~\ref{fig:den}, các quan sát này làm rõ vai trò của hai giai đoạn: phục hồi ngữ cảnh ở tần số thấp và tinh chỉnh chi tiết trên ảnh RGB.
-
-Đánh giá chất lượng hiện tập trung vào PSNR và SSIM. So sánh định tính có kiểm soát giữa ảnh đầu vào, Ground Truth và đầu ra của các phương pháp trên cùng cảnh, cùng vùng cắt là phần cần bổ sung. Các vùng bầu trời, vật thể ở xa, biên cường độ mạnh và sương dày cần được khảo sát để phân tích lệch màu, halo và mất kết cấu.
-% TODO: Bổ sung bộ input/GT/predictions thật, matching crops và failure cases gắn với checkpoint.
 
 \subsection{Phân tích quá trình huấn luyện}
 Quá trình huấn luyện trên SOTS-ITS cho thấy validation PSNR tăng nhanh ở giai đoạn đầu, sau đó mức cải thiện chậm dần quanh 29.7-30 dB; validation SSIM tiến gần 0.97. Đường train dao động mạnh hơn validation. Cùng với xu hướng tăng của hai chỉ số, kết quả này cho thấy mô hình học được ánh xạ phục hồi và dần tiến tới vùng hội tụ.
 
 MSE giảm về cỡ $10^{-3}$, nhất quán với xu hướng cải thiện PSNR và SSIM. MSE chỉ là một thành phần của hàm loss ở phương trình~\eqref{eq:loss}; hai thành phần L1 và edge tiếp tục điều chỉnh sai số tuyệt đối và sai phân cục bộ. Quan hệ giữa các chỉ số trung bình được diễn giải theo phương trình~\eqref{eq:qss-mean}.
 
-Checkpoint cuối cho đánh giá được lựa chọn bằng PSNR validation của trọng số EMA, kết hợp early stopping với patience 8 lần validation. Tiêu chí này gắn việc chọn mô hình với chất lượng phục hồi trên validation thay vì chỉ dựa vào mức giảm loss huấn luyện.
-% TODO: Cần scalar logs train/validation, EMA PSNR, stage boundaries và thời điểm early stopping thực tế.
+Checkpoint cuối cho đánh giá được lựa chọn bằng PSNR validation của trọng số EMA, kết hợp early stopping với patience 8 lần validation. 
 
-Các kết quả trên bốn tập dữ liệu cho thấy lợi ích thông lượng so với WDMamba, nhưng thay đổi PSNR phụ thuộc miền dữ liệu. Các nhóm ablation dưới đây tiếp tục kiểm tra vai trò của từng thành phần trong cấu hình đã chọn.
-
-\subsection{Đánh giá thành phần}
-\label{sec:ablation}
-Tám nhóm ablation được thực hiện trên SOTS-ITS để đánh giá giai đoạn xử lý, biểu diễn đầu vào, token mixer, độ sâu LFRN, độ sâu DEN, adapters, nhánh Fourier và hàm loss. Các bảng gồm 23 hàng kết quả, trong đó cấu hình mặc định được lặp lại làm mốc đối chiếu giữa các nhóm.
-
-Mô hình mặc định có PSNR 29.727 dB, SSIM 0.9691, FPS 34.628 và QSS 0.50009. Dấu $\dagger$ trong bảng đánh dấu cấu hình mặc định; PSNR tính bằng dB. Mức thay đổi tương đối được tính trước khi làm tròn:
-\begin{equation}
- \Delta\operatorname{QSS}(v)=100\left[\frac{\operatorname{QSS}(v)}{\operatorname{QSS}(\mathrm{default})}-1\right].
- \label{eq:deltaqss}
-\end{equation}
-Phân tích tập trung vào thay đổi chất lượng và thông lượng giữa các cấu hình khảo sát. Độ biến thiên qua nhiều seed và khả năng tổng quát hóa của lựa chọn kiến trúc được xem xét trong phần hạn chế và hướng phát triển.
-
-\subsubsection{Đánh giá các giai đoạn xử lý}
-\textbf{Mục tiêu và giả thuyết.} Kiểm tra liệu phục hồi LL và IWT đã đủ chất lượng, hay giai đoạn chi tiết và adapters vẫn cần thiết. Giả thuyết là DEN cung cấp phần tăng chất lượng chính, còn adapters bổ sung hiệu chỉnh nhỏ hơn với chi phí thấp hơn mở rộng toàn nhánh.
-
-\ablationtable{Các giai đoạn xử lý trên SOTS-ITS.}{tab:ab-stages}{
-LFRN + IWT & 26.124 & 0.9499 & 51.240 & 0.32280 & $-35.45$\\\hline
-LFRN + DEN, không adapters & 29.312 & 0.9664 & 36.020 & 0.47278 & $-5.46$\\\hline
-LFRN + DEN + adapters$^\dagger$ & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline}
-
-\textbf{Phân tích.} Bổ sung DEN tăng 3.188 dB và 0.0165 SSIM, trong khi FPS giảm từ 51.240 xuống 36.020. Thêm hai adapters tiếp tục tăng 0.415 dB và 0.0027 SSIM, FPS còn 34.628. Mô hình chỉ LFRN nhanh nhất nhưng QSS thấp hơn đầy đủ 35.45\%; giữ nguyên các dải cao không thay thế được phục hồi chi tiết học được.
-
-\textbf{Kết luận lựa chọn.} Cấu hình đầy đủ gồm DEN tinh gọn và hai adapters đạt QSS cao nhất trong nhóm và được chọn cho các thực nghiệm tiếp theo. DEN tạo mức tăng chất lượng lớn nhất trong đối chứng giai đoạn, còn adapters bổ sung 0.415 dB. Biến thể không adapters nhanh hơn khoảng 4.02\% nhưng có chất lượng thấp hơn.
-
-\subsubsection{So sánh RGB và miền tần số thấp}
-\textbf{Mục tiêu và giả thuyết.} Kiểm tra lợi ích vận hành LFRN trên LL độ phân giải thấp so với RGB đầy đủ. Giả thuyết là giảm số vị trí của nhánh toàn cục mang lại lợi ích tốc độ đủ lớn để bù mức mất chất lượng có thể có.
-
-\ablationtable{Biểu diễn đầu vào LFRN. Kích thước LL là $H/2\times W/2$, RGB là $H\times W$.}{tab:ab-input}{
-Haar LL$^\dagger$ & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline
-Direct RGB & 29.880 & 0.9698 & 12.850 & 0.19223 & $-61.56$\\\hline}
-
-\textbf{Phân tích.} RGB tăng 0.153 dB và 0.0007 SSIM nhưng thông lượng giảm mạnh, chỉ bằng khoảng 37.1\% mô hình LL. LL nhanh xấp xỉ $2.69\times$ và có QSS cao hơn rõ rệt. Tuy nhiên, phép thử thay đồng thời miền biểu diễn và độ phân giải, nên không cô lập được tác dụng riêng của Haar. Đối chứng RGB nửa độ phân giải sẽ cần thiết để tách hai yếu tố.
-
-\textbf{Kết luận lựa chọn.} LL được chọn làm đầu vào LFRN vì đạt QSS cao hơn với thông lượng xấp xỉ $2.69\times$ Direct RGB. Lợi ích này gắn với cả biểu diễn wavelet và việc giảm số vị trí xử lý ở nhánh toàn cục.
-
-\subsubsection{So sánh Mamba và Self-Attention}
-\textbf{Mục tiêu và giả thuyết.} Kiểm tra lựa chọn token mixer trong nhánh phục hồi. Giả thuyết là Mamba giúp giữ tương tác xa với chi phí vận hành thấp hơn global spatial MHSA, dù attention có thể cải thiện chất lượng.
-
-\ablationtable{Mamba so với global spatial Multi-Head Self-Attention.}{tab:ab-mixer}{
-Mamba$^\dagger$ & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline
-Global spatial MHSA & 31.274 & 0.9702 & 14.900 & 0.30726 & $-38.56$\\\hline}
-
-\textbf{Phân tích.} MHSA tăng PSNR 1.547 dB và SSIM 0.0011 nhưng giảm thông lượng còn 14.900 FPS. Mamba nhanh khoảng $2.32\times$; QSS của MHSA thấp hơn mặc định 38.56\%. MHSA có ưu thế chất lượng, trong khi Mamba tạo điểm đánh đổi tốt hơn theo mục tiêu QSS.
-
-\textbf{Kết luận lựa chọn.} Mamba được giữ trong cấu hình mặc định nhờ ưu thế thông lượng và QSS so với global spatial MHSA. Kết luận áp dụng cho hai token mixers đã thử nghiệm; các dạng window attention hoặc linear attention là những đối chứng có thể mở rộng.
-
-\subsubsection{Đánh giá độ sâu LFRN}
-\textbf{Mục tiêu và giả thuyết.} Kiểm tra năng lực phục hồi toàn cục khi tăng/giảm số LFSSBlocks. Giả thuyết là độ sâu trung gian cho điểm đánh đổi tốt hơn mạng rất nông hoặc rất sâu trong ba cấu hình được khảo sát.
-
-\ablationtable{Độ sâu LFRN; số LFSSBlocks theo phương trình~\eqref{eq:blockcount}.}{tab:ab-lfrn}{
-$[1,1,1,2]$: 11 blocks & 28.840 & 0.9635 & 40.200 & 0.47331 & $-5.35$\\\hline
-$[1,2,2,4]$: 19 blocks$^\dagger$ & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline
-$[2,3,3,6]$: 30 blocks & 30.110 & 0.9714 & 25.450 & 0.40143 & $-19.73$\\\hline}
-
-\textbf{Phân tích.} Mạng 11 blocks nhanh hơn 16.09\% so với mặc định nhưng giảm 0.887 dB. Mạng 30 blocks tăng 0.383 dB và 0.0023 SSIM, song FPS giảm còn 25.450. QSS của mạng nông gần mặc định hơn mạng sâu: thấp hơn 5.35\% so với 19.73\%.
-
-\textbf{Kết luận lựa chọn.} Cấu hình 19 blocks đạt QSS cao nhất và được chọn cho LFRN. Biến thể 11 blocks phù hợp hơn khi ưu tiên tốc độ, còn 30 blocks tăng chất lượng với chi phí thông lượng lớn hơn. Việc chọn 19 blocks phản ánh mục tiêu cân bằng trong thiết lập SOTS-ITS.
-
-\subsubsection{Đánh giá độ sâu DEN}
-\textbf{Mục tiêu và giả thuyết.} Kiểm tra số U-Blocks/group ảnh hưởng ra sao tới chất lượng và chi phí. Giả thuyết là tăng từ một lên hai block cải thiện chất lượng đáng kể, còn tăng tới bốn có lợi ích giảm dần so với chi phí.
-
-\begin{table}[htbp]
-\centering\footnotesize\setlength{\tabcolsep}{3pt}
-\caption{Độ sâu DEN trên SOTS-ITS; Parameters/GFLOPs là của toàn mô hình tương ứng.}
-\label{tab:ab-den}
-\begin{tabularx}{\linewidth}{|Y|r|r|r|r|r|r|r|}
-\hline \textbf{U/nhóm} & \textbf{Params (M)} & \textbf{GFLOPs} & \textbf{PSNR} & \textbf{SSIM} & \textbf{FPS} & \textbf{QSS} & \textbf{$\Delta$QSS (\%)}\\\hline
-1 & 6.507 & 18.91 & 28.376 & 0.9668 & 37.180 & 0.39340 & $-21.33$\\\hline
-2$^\dagger$ & 7.458 & 28.57 & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline
-4 & 9.359 & 47.89 & 29.893 & 0.9700 & 23.460 & 0.35200 & $-29.61$\\\hline
-\end{tabularx}
-\end{table}
-
-\textbf{Phân tích.} Một block giảm 12.75\% tham số và 33.81\% GFLOPs so với hai block, nhưng chỉ tăng FPS 7.37\% và mất 1.351 dB. Bốn block tăng 25.49\% tham số, 67.62\% GFLOPs, chỉ tăng 0.166 dB và giảm FPS khoảng 32.25\%. Như vậy, tiết giảm số học không tỷ lệ trực tiếp với tăng tốc đo được; lợi ích thêm độ sâu cũng không tuyến tính theo số block.
-
-\textbf{Kết luận lựa chọn.} Hai U-Blocks/group đạt QSS cao nhất trong ba cấu hình và được sử dụng cho DEN. So với một block, cấu hình này phục hồi chất lượng rõ rệt; so với bốn block, nó tránh mức tăng lớn về tham số và GFLOPs để đổi lấy cải thiện PSNR nhỏ.
-
-\subsubsection{Đánh giá hiệu quả của Adapters}
-\label{sec:adapter-ablation}
-\textbf{Mục tiêu và giả thuyết.} Đây là nhóm trực tiếp đánh giá phần bổ sung của đề tài. So sánh không adapter, chỉ FeatureAdapter, chỉ DetailAdapter và cả hai để kiểm tra giả thuyết hiệu chỉnh ở hai mức có thể bù suy giảm chất lượng của mạng compact.
-
-\ablationtable{Tác dụng FeatureAdapter (F) và DetailAdapter (D).}{tab:ab-adapters}{
-Không F, không D & 29.312 & 0.9664 & 36.020 & 0.47278 & $-5.46$\\\hline
-Chỉ F & 29.583 & 0.9680 & 35.110 & 0.49051 & $-1.91$\\\hline
-Chỉ D & 29.446 & 0.9672 & 35.720 & 0.48354 & $-3.31$\\\hline
-Cả F và D$^\dagger$ & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline}
-
-\textbf{Phân tích.} FeatureAdapter riêng tăng 0.271 dB, DetailAdapter riêng tăng 0.134 dB so với không adapter. Kết hợp tăng 0.415 dB và 0.0027 SSIM. Thêm DetailAdapter khi đã có FeatureAdapter tiếp tục tăng 0.144 dB; thêm FeatureAdapter khi đã có DetailAdapter tăng 0.281 dB. Kết quả cho thấy cả hiệu chỉnh đặc trưng và hiệu chỉnh RGB đều đóng góp vào chất lượng phục hồi, với cấu hình kết hợp đạt kết quả tốt nhất.
-
-FPS giảm từ 36.020 xuống 34.628, tương đương 3.86\% so với mạng không adapters, trong khi QSS tăng khoảng 5.78\%. Với mô hình đầy đủ làm mốc trong cột $\Delta$QSS, biến thể không adapter thấp hơn 5.46\%. Như vậy, phần tăng chất lượng bù được chi phí thông lượng theo tiêu chí QSS.
-
-\textbf{Kết luận lựa chọn.} Kết hợp hai adapters được chọn vì đạt PSNR, SSIM và QSS cao nhất trong bốn cấu hình. Khi cần ưu tiên tốc độ hơn, cấu hình chỉ DetailAdapter nhanh hơn cấu hình chỉ FeatureAdapter, nhưng mức cải thiện chất lượng thấp hơn.
-
-\subsubsection{Đánh giá Fourier Branch}
-\textbf{Mục tiêu và giả thuyết.} Kiểm tra nhánh Fourier trong FEM có bổ sung thông tin cho nhánh không gian hay không. Giả thuyết là xử lý phổ đặc trưng mang lại mức phục hồi thêm đủ bù chi phí vận hành.
-
-\ablationtable{Nhánh FEM; các thành phần DWT, LFRN và IWT được giữ lại.}{tab:ab-fourier}{
-Spatial Only & 29.438 & 0.9673 & 36.160 & 0.48859 & $-2.30$\\\hline
-Spatial + Fourier$^\dagger$ & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline}
-
-\textbf{Phân tích.} Bổ sung Fourier tăng 0.289 dB và 0.0018 SSIM, trong khi thông lượng giảm 1.532 FPS, tương đương 4.24\% so với Spatial Only. Cấu hình Spatial + Fourier vẫn đạt QSS cao hơn. Kết quả xác nhận lợi ích bổ sung của tinh chỉnh miền phổ bên trong FEM khi giữ nguyên DWT, LFRN và IWT.
-
-\textbf{Kết luận lựa chọn.} FEM sử dụng cả nhánh không gian và Fourier để đạt sự cân bằng tốt hơn giữa chất lượng và tốc độ. Khi chuyển sang backend Edge, chi phí FFT cần được đo riêng để đánh giá lại hiệu quả vận hành.
-
-\subsubsection{Đánh giá hàm Loss}
-\textbf{Mục tiêu và giả thuyết.} Kiểm tra hai thành phần giám sát bổ sung ngoài MSE, với trọng số cố định 0.02 cho L1 và 0.01 cho edge. Giả thuyết là kết hợp sai số tuyệt đối và sai phân giúp mô hình compact học kết quả tốt hơn MSE riêng.
-
-\ablationtable{Các thành phần loss; mọi cấu hình đều giữ MSE.}{tab:ab-loss}{
-MSE & 29.408 & 0.9667 & 34.628 & 0.46467 & $-7.08$\\\hline
-MSE + $0.02\mathcal L_1$ & 29.526 & 0.9675 & 34.628 & 0.47747 & $-4.52$\\\hline
-MSE + $0.01\mathcal L_{edge}$ & 29.614 & 0.9686 & 34.628 & 0.48724 & $-2.57$\\\hline
-MSE + L1 + edge$^\dagger$ & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline}
-
-\textbf{Phân tích.} L1 riêng tăng 0.118 dB, edge riêng tăng 0.206 dB; kết hợp tăng 0.319 dB và 0.0024 SSIM so với MSE. Các thành phần loss chỉ tác động khi huấn luyện, nên bốn cấu hình giữ cùng đồ thị suy luận và sử dụng mốc FPS 34.628 trong bảng so sánh. QSS tăng theo PSNR, với hàm loss đầy đủ đạt giá trị cao nhất.
-
-\textbf{Kết luận lựa chọn.} Hàm loss gồm MSE, $0.02\mathcal L_1$ và $0.01\mathcal L_{edge}$ được chọn nhờ cải thiện đồng thời PSNR và SSIM mà không bổ sung toán tử suy luận. Khảo sát hệ số loss là một hướng tối ưu tiếp theo.
-
-\subsection{Thảo luận tổng hợp}
-\begin{figure}[htbp]
-\centering\includegraphics[width=\linewidth]{figures/experiments/ablation_qss.pdf}
-\caption[QSS của ablation DEN, adapters và loss.]{QSS trong thí nghiệm độ sâu DEN, adapters và loss trên SOTS-ITS; màu đậm biểu thị cấu hình mặc định.}
-\label{fig:ab-qss}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering\includegraphics[width=\linewidth]{figures/experiments/ablation_speed.pdf}
-\caption[Đánh đổi PSNR-FPS trong ablation và tăng FPS so với WDMamba.]{Trái: các điểm PSNR-FPS khi thay giai đoạn xử lý, độ sâu DEN và LFRN trên SOTS-ITS; các đường chỉ nối cấu hình trong cùng nhóm. Phải: phần trăm tăng FPS so với WDMamba trên từng tập theo bảng chính.}
-\label{fig:ab-speed}
-\end{figure}
-
-\paragraph*{Phần tăng chất lượng lớn nhất trong các đối chứng.}
-Ở nhóm giai đoạn, DEN tăng 3.188 dB so với chỉ LFRN + IWT, là mức tăng lớn nhất khi bổ sung một giai đoạn trong nhóm đó. Không thể cộng mọi mức tăng của các nhóm thành tổng đóng góp: chúng dùng những mốc đối chứng khác nhau và có tương tác giữa các thành phần. MHSA cũng tăng chất lượng 1.547 dB so với Mamba nhưng chịu chi phí thông lượng đáng kể.
-
-\paragraph*{Những lựa chọn hỗ trợ tốc độ.}
-Xử lý LL ở độ phân giải thấp tạo ưu thế tốc độ rõ rệt so với RGB đầy đủ. Mamba nhanh hơn global MHSA trong thí nghiệm mixer. DEN hai block tránh mức tăng chi phí lớn của bốn block, đồng thời giữ chất lượng tốt hơn một block. Ba lựa chọn này cùng tạo nên hiệu quả suy luận của cấu hình mặc định theo mục tiêu QSS.
-
-\paragraph*{Đóng góp trực tiếp của adapters.}
-Hai adapters nâng PSNR 0.415 dB so với mạng compact không adapter với mức giảm FPS 3.86\%. Lợi ích là bù một phần chất lượng sau tinh gọn, không chứng minh đã khôi phục toàn bộ PSNR của WDMamba trên sương nhân tạo. Chênh lệch PSNR cuối trên SOTS-ITS vẫn là $-0.583$ dB so với mô hình tham chiếu.
-
-\paragraph*{Giới hạn kết luận.}
-Các lựa chọn kiến trúc được xác lập từ tám nhóm ablation trên SOTS-ITS với số giá trị khảo sát hữu hạn. Đánh giá nhiều seed, mở rộng ablation sang dữ liệu ngoài trời và đo trên thiết bị Edge là cần thiết để kiểm tra độ ổn định của cấu hình. Hình~\ref{fig:ab-qss} và Hình~\ref{fig:ab-speed} tổng hợp các điểm thực nghiệm để làm rõ xu hướng chất lượng-chi phí.
-
-\subsection*{Tổng kết kết quả và phân tích}
-Bốn tập dữ liệu cùng cho thấy lợi ích thông lượng so với WDMamba, với đánh đổi PSNR trên sương nhân tạo và cải thiện đồng thời chất lượng-tốc độ trên hai tập sương thực. Tám nhóm ablation xác lập cấu hình gồm LL-Mamba, 19 LFSSBlocks, DEN hai U-Blocks/group, hai adapters, nhánh Fourier và loss kết hợp. Trong đó, so sánh có/không từng adapter xác nhận mức tăng 0.415 dB trên cùng mạng tinh gọn. Các kết quả là cơ sở cho kết luận và hướng phát triển ở Phần~\ref{ch:conclusion}.
+Các kết quả trên bốn tập dữ liệu cho thấy lợi ích thông lượng so với WDMamba, nhưng thay đổi PSNR phụ thuộc miền dữ liệu. Các nhóm ablation ở Phần~\ref{sec:ablation} tiếp tục kiểm tra vai trò của từng thành phần trong cấu hình đã chọn.

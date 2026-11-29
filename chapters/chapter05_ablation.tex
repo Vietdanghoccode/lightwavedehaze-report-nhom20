@@ -1,0 +1,128 @@
+\section{Đánh giá thành phần}
+\label{sec:ablation}
+Tám nhóm ablation được thực hiện trên SOTS-ITS để đánh giá giai đoạn xử lý, biểu diễn đầu vào, token mixer, độ sâu LFRN, độ sâu DEN, adapters, nhánh Fourier và hàm loss. Các bảng gồm 23 hàng kết quả, trong đó cấu hình mặc định được lặp lại làm mốc đối chiếu giữa các nhóm.
+
+Mô hình mặc định có PSNR 29.727 dB, SSIM 0.9691, FPS 34.628 và QSS 0.50009. Dấu $\dagger$ trong bảng đánh dấu cấu hình mặc định; PSNR tính bằng dB. Mức thay đổi tương đối được tính trước khi làm tròn:
+\begin{equation}
+ \Delta\operatorname{QSS}(v)=100\left[\frac{\operatorname{QSS}(v)}{\operatorname{QSS}(\mathrm{default})}-1\right].
+ \label{eq:deltaqss}
+\end{equation}
+Phân tích tập trung vào thay đổi chất lượng và thông lượng giữa các cấu hình khảo sát.
+
+\subsection{Đánh giá các giai đoạn xử lý}
+Ba cấu hình lần lượt bổ sung DEN và hai adapters vào nhánh phục hồi LL để tách đóng góp của từng bước.
+
+\ablationtable{Các giai đoạn xử lý trên SOTS-ITS.}{tab:ab-stages}{
+LFRN + IWT & 26.124 & 0.9499 & 51.240 & 0.32280 & $-35.45$\\\hline
+LFRN + DEN, không adapters & 29.312 & 0.9664 & 36.020 & 0.47278 & $-5.46$\\\hline
+LFRN + DEN + adapters$^\dagger$ & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline}
+
+\textbf{Phân tích.} Bổ sung DEN tăng 3.188 dB và 0.0165 SSIM, trong khi FPS giảm từ 51.240 xuống 36.020. Thêm hai adapters tiếp tục tăng 0.415 dB và 0.0027 SSIM, FPS còn 34.628. Mô hình chỉ LFRN nhanh nhất nhưng QSS thấp hơn đầy đủ 35.45\%; giữ nguyên các dải cao không thay thế được phục hồi chi tiết học được.
+
+\textbf{Lựa chọn.} Cấu hình đầy đủ đạt QSS cao nhất; DEN đóng góp phần lớn mức tăng PSNR.
+
+\subsection{So sánh RGB và miền tần số thấp}
+LFRN được đánh giá với hai đầu vào: dải LL và ảnh RGB ở độ phân giải gốc.
+
+\ablationtable{Biểu diễn đầu vào LFRN. Kích thước LL là $H/2\times W/2$, RGB là $H\times W$.}{tab:ab-input}{
+Haar LL$^\dagger$ & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline
+Direct RGB & 29.880 & 0.9698 & 12.850 & 0.19223 & $-61.56$\\\hline}
+
+\textbf{Phân tích.} RGB tăng 0.153 dB và 0.0007 SSIM nhưng thông lượng giảm mạnh, chỉ bằng khoảng 37.1\% mô hình LL. LL nhanh xấp xỉ $2.69\times$ và có QSS cao hơn rõ rệt. Tuy nhiên, phép thử thay đồng thời miền biểu diễn và độ phân giải, nên không cô lập được tác dụng riêng của Haar. Đối chứng RGB nửa độ phân giải sẽ cần thiết để tách hai yếu tố.
+
+\textbf{Lựa chọn.} Nhóm chọn LL để ưu tiên thông lượng.
+
+\subsection{So sánh Mamba và Self-Attention}
+So sánh Mamba và global spatial MHSA khi dùng làm token mixer trong LFRN.
+
+\ablationtable{Mamba so với global spatial Multi-Head Self-Attention.}{tab:ab-mixer}{
+Mamba$^\dagger$ & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline
+Global spatial MHSA & 31.274 & 0.9702 & 14.900 & 0.30726 & $-38.56$\\\hline}
+
+\textbf{Phân tích.} MHSA tăng PSNR 1.547 dB và SSIM 0.0011 nhưng giảm thông lượng còn 14.900 FPS. Mamba nhanh khoảng $2.32\times$; QSS của MHSA thấp hơn mặc định 38.56\%. MHSA có ưu thế chất lượng, trong khi Mamba tạo điểm đánh đổi tốt hơn theo mục tiêu QSS.
+
+\textbf{Lựa chọn.} Nhóm chọn Mamba khi ưu tiên tốc độ suy luận.
+
+\subsection{Đánh giá độ sâu LFRN}
+Ba cấu hình LFRN gồm 11, 19 và 30 LFSSBlocks.
+
+\ablationtable{Độ sâu LFRN; số LFSSBlocks theo phương trình~\eqref{eq:blockcount}.}{tab:ab-lfrn}{
+$[1,1,1,2]$: 11 blocks & 28.840 & 0.9635 & 40.200 & 0.47331 & $-5.35$\\\hline
+$[1,2,2,4]$: 19 blocks$^\dagger$ & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline
+$[2,3,3,6]$: 30 blocks & 30.110 & 0.9714 & 25.450 & 0.40143 & $-19.73$\\\hline}
+
+\textbf{Phân tích.} Mạng 11 blocks nhanh hơn 16.09\% so với mặc định nhưng giảm 0.887 dB. Mạng 30 blocks tăng 0.383 dB và 0.0023 SSIM, song FPS giảm còn 25.450. QSS của mạng nông gần mặc định hơn mạng sâu: thấp hơn 5.35\% so với 19.73\%.
+
+\textbf{Lựa chọn.} Nhóm chọn 19 blocks vì cấu hình này đạt QSS cao nhất trên SOTS-ITS.
+
+\subsection{Đánh giá độ sâu DEN}
+Thí nghiệm thay đổi số U-Block trong mỗi group của DEN, từ một đến hai và bốn block.
+
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Độ sâu DEN trên SOTS-ITS; Parameters/GFLOPs là của toàn mô hình tương ứng.}
+\label{tab:ab-den}
+\begin{tabularx}{\linewidth}{|Y|r|r|r|r|r|r|r|}
+\hline \textbf{U/nhóm} & \textbf{Params (M)} & \textbf{GFLOPs} & \textbf{PSNR} & \textbf{SSIM} & \textbf{FPS} & \textbf{QSS} & \textbf{$\Delta$QSS (\%)}\\\hline
+1 & 6.507 & 18.91 & 28.376 & 0.9668 & 37.180 & 0.39340 & $-21.33$\\\hline
+2$^\dagger$ & 7.458 & 28.57 & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline
+4 & 9.359 & 47.89 & 29.893 & 0.9700 & 23.460 & 0.35200 & $-29.61$\\\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Phân tích.} Một block giảm 12.75\% tham số và 33.81\% GFLOPs so với hai block, nhưng chỉ tăng FPS 7.37\% và mất 1.351 dB. Bốn block tăng 25.49\% tham số, 67.62\% GFLOPs, chỉ tăng 0.166 dB và giảm FPS khoảng 32.25\%. Như vậy, tiết giảm số học không tỷ lệ trực tiếp với tăng tốc đo được; lợi ích thêm độ sâu cũng không tuyến tính theo số block.
+
+\textbf{Lựa chọn.} DEN sử dụng hai U-Block mỗi group, cấu hình đạt QSS cao nhất.
+
+\subsection{Đánh giá hiệu quả của Adapters}
+\label{sec:adapter-ablation}
+Hai adapter được bật riêng và đồng thời trên cùng mạng tinh gọn.
+
+\ablationtable{Tác dụng FeatureAdapter (F) và DetailAdapter (D).}{tab:ab-adapters}{
+Không F, không D & 29.312 & 0.9664 & 36.020 & 0.47278 & $-5.46$\\\hline
+Chỉ F & 29.583 & 0.9680 & 35.110 & 0.49051 & $-1.91$\\\hline
+Chỉ D & 29.446 & 0.9672 & 35.720 & 0.48354 & $-3.31$\\\hline
+Cả F và D$^\dagger$ & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline}
+
+FeatureAdapter riêng tăng 0.271 dB, DetailAdapter riêng tăng 0.134 dB so với mạng không adapter. Kết hợp cả hai đạt mức tăng lớn nhất: 0.415 dB và 0.0027 SSIM.
+
+Hai adapters làm thông lượng giảm từ 36.020 xuống 34.628 FPS ($-3.86\%$), nhưng QSS tăng 5.78\% so với mạng không adapter.
+
+
+\subsection{Đánh giá Fourier Branch}
+So sánh FEM chỉ dùng nhánh không gian với FEM có thêm nhánh Fourier.
+
+\ablationtable{Nhánh FEM; các thành phần DWT, LFRN và IWT được giữ lại.}{tab:ab-fourier}{
+Spatial Only & 29.438 & 0.9673 & 36.160 & 0.48859 & $-2.30$\\\hline
+Spatial + Fourier$^\dagger$ & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline}
+
+Khi thêm nhánh Fourier, PSNR tăng 0.289 dB và SSIM tăng 0.0018, trong khi thông lượng giảm 1.532 FPS. FEM giữ cả hai nhánh vì QSS cao hơn cấu hình chỉ dùng nhánh không gian.
+
+
+\subsection{Đánh giá hàm Loss}
+Giữ MSE làm mốc, lần lượt thêm L1, edge loss và cả hai thành phần.
+
+\ablationtable{Các thành phần loss; mọi cấu hình đều giữ MSE.}{tab:ab-loss}{
+MSE & 29.408 & 0.9667 & 34.628 & 0.46467 & $-7.08$\\\hline
+MSE + $0.02\mathcal L_1$ & 29.526 & 0.9675 & 34.628 & 0.47747 & $-4.52$\\\hline
+MSE + $0.01\mathcal L_{edge}$ & 29.614 & 0.9686 & 34.628 & 0.48724 & $-2.57$\\\hline
+MSE + L1 + edge$^\dagger$ & 29.727 & 0.9691 & 34.628 & 0.50009 & 0.00\\\hline}
+
+So với MSE, L1 tăng PSNR thêm 0.118 dB, còn edge loss tăng 0.206 dB. Kết hợp cả hai cho mức tăng lớn nhất: 0.319 dB và 0.0024 SSIM. Loss chỉ dùng khi huấn luyện nên thông lượng suy luận không đổi.
+
+\subsection{Thảo luận tổng hợp}
+Hình~\ref{fig:ab-qss} cho thấy DEN với hai U-Block mỗi nhóm đạt QSS cao nhất trong ba độ sâu đã thử. So với mạng không adapter, hai adapters tăng PSNR thêm 0.415 dB nhưng giảm thông lượng 3.86\%.
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=.88\linewidth]{figures/experiments/ablation_qss.pdf}
+\caption[QSS của ablation DEN, adapters và loss.]{QSS trên SOTS-ITS theo độ sâu DEN, cấu hình adapter và loss. Cột đậm là cấu hình mặc định.}
+\label{fig:ab-qss}
+\end{figure}
+
+Trên SOTS-ITS, xử lý dải LL nhanh hơn xử lý RGB đầy đủ; Mamba cũng nhanh hơn global MHSA. Hình~\ref{fig:ab-speed} đặt các lựa chọn kiến trúc trong tương quan giữa PSNR và FPS.
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=.88\linewidth]{figures/experiments/ablation_speed.pdf}
+\caption[Đánh đổi PSNR-FPS trong ablation và tăng FPS so với WDMamba.]{Trái: PSNR và FPS của các cấu hình trên SOTS-ITS; đường nối biểu thị cùng nhóm thử nghiệm. Phải: mức tăng FPS so với WDMamba trên bốn tập.}
+\label{fig:ab-speed}
+\end{figure}
