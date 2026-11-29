@@ -131,7 +131,7 @@ Chỉ xét ba convolution và không tính bias, một FeatureAdapter có
  16\cdot32+32\cdot25+32\cdot16=1{,}824
  \label{eq:adapter-weightcount}
 \end{equation}
-trọng số. Ước lượng này cho thấy quy mô nhỏ của nhánh hiệu chỉnh đặc trưng; chi phí toàn hệ thống được đánh giá ở Phần~\ref{ch:experiments}. Convolution cuối được zero-initialize, nên $A_\alpha(z)=0$ ở thời điểm chèn và $F_\alpha(z)=z$. Nhờ đó, mạng bắt đầu thích nghi từ đầu ra của cấu hình tinh gọn trước khi học phần bù.
+trọng số. Convolution cuối được zero-initialize, nên $A_\alpha(z)=0$ ở thời điểm chèn và $F_\alpha(z)=z$. Nhờ đó, mạng bắt đầu thích nghi từ đầu ra của cấu hình tinh gọn trước khi học phần bù.
 
 \subsection{DetailAdapter}
 FeatureAdapter làm việc trước khi tái tạo RGB, còn DetailAdapter dự đoán trực tiếp phần bù trong không gian ảnh. Với $Q\in\R^{3\times\widetilde H\times\widetilde W}$, $D_\gamma(Q)$ có cùng kích thước và chỉ trả về residual. Do đó
@@ -158,26 +158,25 @@ Với $N$ phần tử điểm ảnh-kênh trong ảnh dự đoán $Y$ và ảnh 
 \end{align}
 $\Delta_h$ và $\Delta_w$ là sai phân hữu hạn dọc/ngang, ví dụ $\Delta_hY_{c,u,v}=Y_{c,u+1,v}-Y_{c,u,v}$. Mean của mỗi hướng lấy trên các vị trí sai phân hợp lệ.
 
-MSE phạt mạnh sai số lớn và phù hợp mục tiêu phục hồi theo điểm ảnh. L1 bổ sung sai số tuyệt đối, còn edge loss ràng buộc sai phân cục bộ gần với ảnh tham chiếu để hỗ trợ bảo toàn đường biên. Trong thực nghiệm, trọng số L1 và edge được cố định lần lượt ở 0.02 và 0.01.
+MSE phạt mạnh sai số lớn và phù hợp mục tiêu phục hồi theo điểm ảnh. L1 bổ sung sai số tuyệt đối, còn edge loss ràng buộc sai phân cục bộ gần với ảnh tham chiếu để hỗ trợ bảo toàn đường biên. 
 
 Mô hình được khởi tạo từ trọng số tham chiếu và thích nghi với cặp ảnh bằng AdamW \citep{adamw}. Loss tính trên ảnh RGB cuối; gradient đi qua DetailAdapter, DEN, IWT và LFRN. DWT/IWT là các toán tử tuyến tính khả vi, không cần tham số học để truyền gradient. Phép cập nhật được biểu diễn bởi $\Theta_{t+1}=\operatorname{AdamW}(\Theta_t,\nabla_\Theta\mathcal L)$, với $\Theta=(\theta,\phi,\alpha,\gamma)$ là tập tham số có thể học.
 
-Các thành phần loss chỉ được sử dụng khi huấn luyện và không thêm phép toán vào đồ thị suy luận. Trái lại, adapters thực sự bổ sung tính toán khi suy luận; việc hai loại thay đổi có cùng mục tiêu chất lượng không làm chi phí triển khai của chúng giống nhau.
 
 \subsection{Tổng hợp các cải tiến so với WDMamba}
 \begin{table}[htbp]
 \centering\small
 \caption{Phạm vi kế thừa và thay đổi của LightWaveDehaze.}
 \label{tab:method-changes}
-\begin{tabularx}{\linewidth}{|P{2.7cm}|Y|Y|P{2.6cm}|}
-\hline \textbf{Thành phần} & \textbf{WDMamba tham chiếu} & \textbf{LightWaveDehaze} & \textbf{Loại thay đổi}\\\hline
-Haar DWT/IWT & Phân rã và tái tạo wavelet & Giữ cơ chế phân rã/tái tạo & Kế thừa\\\hline
-LFRN, Mamba & Phục hồi thấp tần đa tỷ lệ & Giữ hướng thiết kế; cấu hình $[1,2,2,4]$ & Kế thừa\\\hline
-DEN & Tăng cường chi tiết sau IWT & 3 groups, 2 U-Blocks/group & Tinh gọn\\\hline
-FEM, Fourier, channel attention & Xử lý không gian/tần số, hợp nhất & Giữ trong nhánh compact & Kế thừa\\\hline
-FeatureAdapter & Không thuộc phần bổ sung của baseline được so sánh & $16\to32\to16$, DWConv $5\times5$ & Bổ sung ở đặc trưng\\\hline
-DetailAdapter & Không thuộc phần bổ sung của baseline được so sánh & Residual RGB sau DEN, cộng một lần & Bổ sung ở ảnh\\\hline
-Huấn luyện & Có self-guided contrastive regularization trong công trình gốc & MSE $+0.02$L1 $+0.01$Edge khi thích nghi & Điều chỉnh mục tiêu học\\\hline
+\begin{tabularx}{\linewidth}{|P{2.7cm}|Y|Y|}
+\hline \textbf{Thành phần} & \textbf{WDMamba tham chiếu} & \textbf{LightWaveDehaze}\\\hline
+Haar DWT/IWT & Phân rã và tái tạo wavelet & Giữ cơ chế phân rã/tái tạo\\\hline
+LFRN, Mamba & Phục hồi thấp tần đa tỷ lệ & Giữ hướng thiết kế; cấu hình $[1,2,2,4]$\\\hline
+DEN & Tăng cường chi tiết sau IWT & 3 groups, 2 U-Blocks/group\\\hline
+FEM, Fourier, channel attention & Xử lý không gian/tần số, hợp nhất & Giữ trong nhánh compact\\\hline
+FeatureAdapter & Không thuộc phần bổ sung của baseline được so sánh & $16\to32\to16$, DWConv $5\times5$\\\hline
+DetailAdapter & Không thuộc phần bổ sung của baseline được so sánh & Residual RGB sau DEN, cộng một lần\\\hline
+Huấn luyện & Có self-guided contrastive regularization trong công trình gốc & MSE $+0.02$L1 $+0.01$Edge khi thích nghi\\\hline
 \end{tabularx}
 \end{table}
 
