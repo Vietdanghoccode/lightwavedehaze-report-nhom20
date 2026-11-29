@@ -40,7 +40,4 @@ Gọi $Q$ là một ước lượng của ảnh sạch $J$. Thay vì dự đoán
 Nguyên lý này cũng áp dụng cho feature map: một nhánh học lượng điều chỉnh để cộng vào đặc trưng ban đầu. Điểm khác biệt là phần dư trên ảnh trực tiếp thay đổi giá trị RGB, còn phần dư trên đặc trưng tác động tới biểu diễn mà các lớp tiếp theo dùng để tái tạo ảnh.
 
 \subsection{Nguyên lý phục hồi ảnh hai giai đoạn}
-Trong cách tiếp cận của WDMamba \citep{wdmamba}, giai đoạn đầu phục hồi dải $LL$, sau đó dùng IWT ghép dải thấp đã phục hồi với ba dải chi tiết để tạo ảnh RGB thô $I_0$. Mạng xử lý dải thấp chỉ làm việc trên một phần tư số vị trí không gian; ảnh tái tạo vẫn có kích thước ban đầu. Giai đoạn sau tinh chỉnh trực tiếp trên $I_0$ để khôi phục những chi tiết chưa được xử lý tốt ở giai đoạn đầu.
-
-\subsection*{Tổng kết cơ sở lý thuyết}
-Haar Wavelet cho phép tách phần biến thiên chậm khỏi các dải chi tiết; Mamba tổng hợp ngữ cảnh để phục hồi dải thấp; ước lượng chênh lệch cho phép hiệu chỉnh một ước lượng đã có. Phần~\ref{ch:method} trình bày cách LightWaveDehaze kế thừa quy trình hai giai đoạn và thiết kế nhánh tinh chỉnh gọn nhẹ.
+Trong cách tiếp cận của nhóm, giai đoạn đầu phục hồi dải $LL$, sau đó dùng IWT ghép dải thấp đã phục hồi với ba dải chi tiết để tạo ảnh RGB thô $I_0$. Mạng xử lý dải thấp chỉ làm việc trên một phần tư số vị trí không gian; ảnh tái tạo vẫn có kích thước ban đầu. Giai đoạn sau tinh chỉnh trực tiếp trên $I_0$ để khôi phục những chi tiết chưa được xử lý tốt ở giai đoạn đầu.
