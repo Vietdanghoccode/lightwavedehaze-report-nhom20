@@ -1,0 +1,13 @@
+{
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.latex.recipes": [
+    { "name": "Build report", "tools": ["report-latexmk"] }
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "name": "report-latexmk",
+      "command": "latexmk",
+      "args": ["-cd", "-xelatex", "-synctex=1", "-interaction=nonstopmode", "-halt-on-error", "%DOC_EXT%"]
+    }
+  ]
+}
