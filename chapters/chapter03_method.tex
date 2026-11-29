@@ -33,27 +33,7 @@ $R_\theta$ dự đoán residual thấp tần; $\phi$ là tham số DEN compact, 
 
 \begin{figure}[htbp]
 \centering
-\resizebox{\linewidth}{!}{%
-\begin{tikzpicture}[>=Latex,box/.style={draw,rounded corners,align=center,minimum height=13mm,text width=24mm,font=\small},arr/.style={->,thick}]
-\node[box] (input) at (0,0) {Ảnh có sương\\$\widetilde I$};
-\node[box,fill=inherited] (dwt) at (3.4,0) {Haar\\DWT};
-\node[box,fill=inherited] (lfrn) at (6.8,0) {LFRN\\Wavelet-Mamba};
-\node[box,fill=inherited] (iwt) at (10.2,0) {Haar\\IWT};
-\node[box,fill=modified,text width=30mm] (den) at (10.2,-2.5) {Compact DEN\\+ FeatureAdapters};
-\node[box,fill=added] (detail) at (6.5,-2.5) {DetailAdapter\\$D_\gamma(Q)$};
-\node[draw,circle] (sum) at (3.4,-2.5) {$+$};
-\node[box] (out) at (0,-2.5) {Crop\\$Y$};
-\draw[arr] (input)--(dwt);
-\draw[arr] (dwt)--node[above]{$L$}(lfrn);
-\draw[arr] (lfrn)--node[above]{$\widehat L$}(iwt);
-\draw[arr] (iwt)--node[right]{$I_0$}(den);
-\draw[arr] (den)--node[above]{$Q$}(detail);
-\draw[arr] (detail)--(sum);\draw[arr] (sum)--(out);
-\draw[arr] (dwt.north)--++(0,.8) -| node[pos=.25,above]{$H_1,H_2,H_3$ được giữ lại}(iwt.north);
-\draw[arr] (den.south)--++(0,-.8)-|(sum.south);
-\node[font=\small,fill=white,inner sep=2pt] at (7,-3.95) {$Q$};
-\node[font=\small] at (5.1,-4.7) {\colorbox{inherited}{Kế thừa}\quad\colorbox{modified}{Tinh gọn}\quad\colorbox{added}{Bổ sung}};
-\end{tikzpicture}}
+\includegraphics[width=\linewidth]{figures/architecture/Hinh_3.png}
 \caption[Kiến trúc tổng thể LightWaveDehaze.]{Sơ đồ kiến trúc tổng thể LightWaveDehaze. Nhánh đi tắt từ $Q$ bảo đảm residual RGB được cộng đúng một lần. FeatureAdapters là thành phần bổ sung bên trong DEN.}
 \label{fig:pipeline}
 \end{figure}
@@ -68,7 +48,7 @@ Với ảnh RGB đã padding kích thước $3\times\widetilde H\times\widetilde
 Ảnh LL được chiếu sang không gian đặc trưng, đi qua các mức encoder với Haar-based downsampling (HWD), bộ xử lý Mamba và các skip connections. Decoder tăng mẫu, kết hợp thông tin từ encoder tại độ phân giải tương ứng, rồi chiếu về ba kênh. Đường residual ở phương trình~\eqref{eq:lfrn} giúp mạng học phần thay đổi thay vì phải tái tạo toàn bộ cấu trúc LL từ đầu.
 
 \begin{figure}[htbp]
-\centering\includegraphics[width=.82\linewidth]{figures/architecture/source_lfrn.png}
+\centering\includegraphics[width=.82\linewidth]{figures/architecture/Hinh_4.png}
 \caption[Kiến trúc LFRN: encoder-decoder, HWD và Mamba.]{Sơ đồ LFRN minh họa đường encoder-decoder, HWD, Mamba và skip connections. }
 \label{fig:lfrn}
 \end{figure}
@@ -88,7 +68,7 @@ Với cấu hình $[1,2,2,4]$, nhánh LFRN có tổng cộng 19 LFSSBlocks theo 
 DEN học cách tăng cường các cấu trúc cục bộ và sửa sai lệch còn lại trên $I_0$. Cấu hình được chọn có ba refinement groups, mỗi group hai U-Blocks, tức sáu U-Blocks theo nhóm. U-Block gồm downsampling, khối Mamba, upsampling và đường skip. Các group được đặt liên tiếp; đầu ra của nhiều group được hợp nhất bằng channel attention trước phép chiếu RGB.
 
 \begin{figure}[htbp]
-\centering\includegraphics[width=\linewidth]{figures/architecture/source_den.png}
+\centering\includegraphics[width=\linewidth]{figures/architecture/Hinh_5.png}
 \caption[DEN, refinement group, U-Block và fusion.]{DEN và cấu trúc refinement group, U-Block, fusion. FeatureAdapter $16\to32\to16$ nằm trước FEM. Đầu ra RGB của DEN được ký hiệu là $Q$, trước khi đưa qua DetailAdapter.}
 \label{fig:den}
 \end{figure}
